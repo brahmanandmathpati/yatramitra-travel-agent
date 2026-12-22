@@ -22,7 +22,31 @@ def client():
 def test_page_and_info(client):
     assert "YatraMitra" in client.get("/").text
     info = client.get("/api/info").json()
-    assert info["real_model"] is False and len(info["cities"]) == 10 and info["needs_access_code"] is False
+    assert info["real_model"] is False and len(info["cities"]) == 15 and info["needs_access_code"] is False
+    assert info["dates"][0] == "2026-12-15" and info["dates"][-1] == "2026-12-31"
+
+
+def test_demo_trip_is_unchanged_by_the_extra_data(client):
+    p = client.post("/api/plan", json=TRIP).json()
+    assert p["final"]["total"] == 19800 and p["final"]["transport"]["id"] == "F00132" and p["final"]["hotel"]["name"] == "Palm Retreat"
+    d = p["details"]
+    assert d["transport"]["id"] == "F00132" and d["transport"]["flight_no"] and d["hotel"]["amenities"] and d["weather"]["condition"]
+
+
+def test_new_cities_and_holiday_dates(client):
+    for trip in (dict(TRIP, origin="Delhi", destination="Agra", date="2026-12-31", budget=30000),
+                 dict(TRIP, origin="Mumbai", destination="Udaipur", date="2026-12-25", budget=40000)):
+        p = client.post("/api/plan", json=trip).json()
+        assert p["final"]["status"] in ("ok", "over_budget", "no_transport", "no_hotel") and p["stop"] == "final"
+        if p["checks"]: assert p["checks"]["grounded"] and p["checks"]["arithmetic"]
+
+
+def test_extra_data_never_changes_old_rows():
+    import travel_data
+    db = travel_data.build()
+    old_ids = {f["id"] for f in db["flights"] if f["airline"] != "Konkan Wings" and f["origin"] in travel_data.BASE_CITIES
+               and f["destination"] in travel_data.BASE_CITIES and f["date"] in travel_data.BASE_DATES}
+    assert old_ids == {f"F{i:05d}" for i in range(1440)}
 
 
 def test_plan_is_checked_and_booked_once(client):

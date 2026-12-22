@@ -35,9 +35,9 @@
 
 ---
 
-## 🧭 Ten destinations, real photos
+## 🧭 Fifteen destinations, real photos
 
-Pick a city in the app and the whole right-hand panel turns into that place, with its arrival weather on top.
+Type one or two letters (or an old name like *Bombay* or *Mysore*) and the city search suggests matches with a photo. Pick a day on the calendar, where Christmas and New Year are marked as holiday fares. The right-hand panel turns into that place, with its arrival weather on top.
 
 <table>
   <tr>
@@ -53,6 +53,13 @@ Pick a city in the app and the whole right-hand panel turns into that place, wit
     <td align="center"><img src="static/img/bengaluru-s.jpg" width="150" alt="Bengaluru"><br><sub><b>Bengaluru</b></sub></td>
     <td align="center"><img src="static/img/hyderabad-s.jpg" width="150" alt="Hyderabad"><br><sub><b>Hyderabad</b></sub></td>
     <td align="center"><img src="static/img/pune-s.jpg" width="150" alt="Pune"><br><sub><b>Pune</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="static/img/agra-s.jpg" width="150" alt="Agra"><br><sub><b>Agra</b></sub></td>
+    <td align="center"><img src="static/img/udaipur-s.jpg" width="150" alt="Udaipur"><br><sub><b>Udaipur</b></sub></td>
+    <td align="center"><img src="static/img/varanasi-s.jpg" width="150" alt="Varanasi"><br><sub><b>Varanasi</b></sub></td>
+    <td align="center"><img src="static/img/amritsar-s.jpg" width="150" alt="Amritsar"><br><sub><b>Amritsar</b></sub></td>
+    <td align="center"><img src="static/img/mysuru-s.jpg" width="150" alt="Mysuru"><br><sub><b>Mysuru</b></sub></td>
   </tr>
 </table>
 
@@ -85,6 +92,7 @@ Open the **[live demo](https://yatramitra-travel-agent.onrender.com/)**, then:
 | **2** | Press **Try to book without approval** | The tool layer refuses |
 | **3** | Press **Approve and book**, then press it again | One booking, not two |
 | **4** | Set the budget to **5000** and plan again | It tries flights, a train, cheaper hotels, then honestly says it can't be done |
+| **5** | Press **New Year in Agra** | A holiday-date trip to one of the new cities, with flight times, hotel stars and amenities |
 
 > [!TIP]
 > The app runs on Render's free plan and sleeps after 15 idle minutes, so the first visit can take about a minute to wake up.
@@ -123,6 +131,28 @@ sequenceDiagram
 | `GROQ_API_KEY` set | A **real LLM** through Groq (default `openai/gpt-oss-120b`). Wording, steps and even the plan can vary between runs. |
 
 The badge at the top of the page always shows which one is running. A wrong key doesn't crash the app: it falls back to the stand-in and says why.
+
+---
+
+## 🗃️ The synthetic data
+
+`travel_data.py` builds the whole market in three layers, each with its own random seed, so new data never changes old answers:
+
+| Layer | Seed | What it adds |
+|---|---|---|
+| Base | 2026 | The original class market: 10 cities, 15 to 22 Dec, 2 airlines, a 3A train, 6 hotels per city. Every number in the labs comes from here. |
+| Extend | 2027 | 5 new cities, dates to 31 Dec with holiday fares and sell-outs, a third airline (Konkan Wings), 2A and 1A train classes, 4 more hotels per old city and 10 per new city |
+| Details | 2028 | Flight numbers, arrival times, duration, stops and baggage; train numbers and times; hotel stars, area, amenities and check-in times; weather lows and sky |
+
+| | Before | Now |
+|---|---:|---:|
+| Cities | 10 | **15** |
+| Dates | 8 | **17** |
+| Flights | 1,440 | **10,710** |
+| Train fares | 672 | **9,690** |
+| Hotels | 60 | **150** |
+
+On the old cities and dates the new options are never a better pick than an old one, so the demo trip is still **Rs 19,800** with the same flight and hotel. I checked that by running the stand-in on 3,600 old trips against both versions of the data: every answer matched.
 
 ---
 
@@ -186,7 +216,9 @@ curl -X POST https://yatramitra-travel-agent.onrender.com/api/book \
   -d '{"plan_id":"<plan_id from the plan response>","approve":true}'
 ```
 
-**Cities:** Bengaluru, Chennai, Delhi, Goa, Hyderabad, Jaipur, Kochi, Kolkata, Mumbai, Pune &nbsp;·&nbsp; **Dates:** 2026-12-15 to 2026-12-22
+**Cities:** Agra, Amritsar, Bengaluru, Chennai, Delhi, Goa, Hyderabad, Jaipur, Kochi, Kolkata, Mumbai, Mysuru, Pune, Udaipur, Varanasi &nbsp;·&nbsp; **Dates:** 2026-12-15 to 2026-12-31
+
+The plan response also has `details`: the full flight or train row, the hotel row (stars, area, amenities) and the weather on arrival, looked up by the ids the agent chose.
 
 ---
 
@@ -224,7 +256,7 @@ fw.py                LangChain/LangGraph integration: model selection, scripted 
 agent.py             Hand-written agent loop and answer verification (used by the class labs)
 tools.py             Travel tools, the booking tool, and the registry that returns errors as data
 llm.py               Request parsing and the scripted policy behind the stand-in
-travel_data.py       Synthetic travel market generator
+travel_data.py       Synthetic travel market generator (three seeded layers)
 test_app.py          Tests
 docs/screenshot.png  Screenshot used in this README
 requirements.txt     Python dependencies
@@ -276,6 +308,11 @@ The destination photos are real photographs from [Wikimedia Commons](https://com
 | Kolkata | [Victoria Memorial](https://commons.wikimedia.org/wiki/File:Victoria_Memorial,_Kolkata_-_West_facade_01.jpg) | Bernard Gagnon | CC BY-SA 3.0 |
 | Mumbai | [Gateway of India](https://commons.wikimedia.org/wiki/File:Gateway_Of_India.jpg) | Joe Ravi | CC BY-SA 3.0 |
 | Pune | [Sinhagad Fort](https://commons.wikimedia.org/wiki/File:Sinhagad_Fort_(47642).jpg) | Suraj Digrase | CC0 |
+| Agra | [Taj Mahal](https://commons.wikimedia.org/wiki/File:Taj_Mahal,_Agra,_India_edit2.jpg) | Yann; edited by King of Hearts | CC BY-SA 4.0 |
+| Amritsar | [Golden Temple](https://commons.wikimedia.org/wiki/File:Hamandir_Sahib_(Golden_Temple).jpg) | Oleg Yunakov | CC BY-SA 3.0 |
+| Mysuru | [Mysuru Palace at night](https://commons.wikimedia.org/wiki/File:Mysuru_Palace_-_Night_View.jpg) | Ingo Mehling | CC BY-SA 4.0 |
+| Udaipur | [City Palace and Lake Pichola](https://commons.wikimedia.org/wiki/File:20191207_City_Palace,_Mohan_Temple_and_Lake_Pichola,_Udaipur,_1523_7262.jpg) | Jakub Hałun | CC BY-SA 4.0 |
+| Varanasi | [Dashashwamedh Ghat](https://commons.wikimedia.org/wiki/File:Dashashwamedh_Ghat_in_Varanasi,_Uttar_Pradesh.jpg) | Prashant Kharote | CC BY 4.0 |
 
 ## 📄 License
 

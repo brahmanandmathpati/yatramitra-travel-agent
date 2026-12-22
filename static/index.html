@@ -31,8 +31,42 @@
   .box { background:var(--paper); border:1px solid var(--line); border-radius:18px; padding:14px; margin-bottom:12px; }
   .box h3 { margin:0 0 10px; font-size:13.5px; font-weight:700; color:var(--forest); display:flex; align-items:center; gap:7px; }
   label { display:block; font-size:11.5px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--mute); margin:0 0 5px; }
-  select, input[type=number], input[type=password] { width:100%; padding:9px 11px; border:1px solid #d6ddd0; border-radius:12px; background:#fff; transition:border-color .15s, box-shadow .15s; }
+  select, input[type=number], input[type=password], input[type=text], input[type=search] { width:100%; padding:9px 11px; border:1px solid #d6ddd0; border-radius:12px; background:#fff; transition:border-color .15s, box-shadow .15s; }
   select:focus, input:focus { outline:none; border-color:var(--olive); box-shadow:0 0 0 4px #788f4026; }
+  input.invalid { border-color:var(--terra); box-shadow:0 0 0 4px #a6432a1f; }
+
+  /* city search with suggestions */
+  .combo { position:relative; }
+  .suggest { position:absolute; z-index:30; top:calc(100% + 6px); left:0; width:264px; max-height:318px; overflow:auto; margin:0; padding:6px; list-style:none;
+             background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:0 18px 40px #29322529; }
+  .combo.right .suggest { left:auto; right:0; }
+  .suggest li { display:grid; grid-template-columns:38px 1fr; gap:10px; align-items:center; padding:6px 8px; border-radius:11px; cursor:pointer; }
+  .suggest li img { width:38px; height:38px; border-radius:9px; object-fit:cover; background:#dfe6da; }
+  .suggest li b { display:block; font-size:14px; color:var(--forest); }
+  .suggest li small { display:block; font-size:12px; color:var(--mute); line-height:1.3; }
+  .suggest li mark { background:var(--olive-t); color:inherit; border-radius:3px; padding:0 1px; }
+  .suggest li.active, .suggest li:hover { background:var(--paper); }
+  .suggest li.active { box-shadow:inset 3px 0 0 var(--olive); }
+  .suggest .none { display:block; padding:10px; color:var(--mute); font-size:13px; cursor:default; }
+
+  /* date: a calendar */
+  .datebox { position:relative; }
+  .datebtn { width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 11px; border:1px solid #d6ddd0; border-radius:12px; background:#fff; cursor:pointer; text-align:left; }
+  .datebtn[aria-expanded=true] { border-color:var(--olive); box-shadow:0 0 0 4px #788f4026; }
+  .datebtn span { color:var(--olive); }
+  .cal { position:absolute; z-index:30; top:calc(100% + 6px); left:0; width:264px; background:#fff; border:1px solid var(--line); border-radius:18px; padding:12px; box-shadow:0 18px 40px #29322529; }
+  .cal h4 { margin:0 0 8px; font-size:14px; color:var(--forest); text-align:center; }
+  .cal .grid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
+  .cal .dow { font-size:10.5px; font-weight:800; color:var(--mute); text-align:center; padding:2px 0 4px; }
+  .cal .day { position:relative; aspect-ratio:1; border:0; border-radius:10px; background:var(--paper); font-size:13px; font-weight:600; cursor:pointer; color:var(--forest); }
+  .cal .day:hover:not(:disabled) { background:var(--olive-t); }
+  .cal .day:disabled { background:transparent; color:#c3c9bf; cursor:default; font-weight:400; }
+  .cal .day.hol::after { content:""; position:absolute; left:50%; bottom:4px; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:var(--terra); }
+  .cal .day.on { background:var(--forest); color:#fff; }
+  .cal .day.on.hol::after { background:var(--sun); }
+  .cal .legend { display:flex; justify-content:space-between; margin-top:9px; font-size:11.5px; color:var(--mute); }
+  .cal .legend i { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--terra); margin-right:5px; vertical-align:1px; }
+  .holnote { font-size:12px; color:var(--terra); margin-top:6px; }
   button:focus-visible { outline:3px solid #a1a15a88; outline-offset:2px; }
   .route { display:grid; grid-template-columns:1fr 34px 1fr; gap:6px; align-items:end; }
   .swap { height:40px; border:0; border-radius:12px; background:var(--olive-t); color:var(--olive); cursor:pointer; font-size:16px; }
@@ -98,6 +132,13 @@
   .place::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 45%,#0009); }
   .place span { position:absolute; left:10px; bottom:9px; z-index:1; color:#fff; font-weight:700; font-size:13.5px; text-shadow:0 1px 3px #0006; }
   .place.on { outline-color:var(--olive); }
+  .placebar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:26px 0 12px; }
+  .placebar .section-title { margin:0; }
+  .placebar input { max-width:230px; padding:8px 12px 8px 32px; border-radius:999px; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236b7468' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E") no-repeat 11px 50%; }
+  .noplace { color:var(--mute); font-size:13.5px; padding:14px 2px; }
+  .details { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+  .details span { font-size:11.5px; padding:2px 9px; border-radius:999px; background:#fff; border:1px solid var(--line); color:var(--mute); }
+  .stars { color:#c99a2e; letter-spacing:1px; }
   .place.on::before { content:"\2713"; position:absolute; top:8px; right:8px; z-index:1; width:22px; height:22px; border-radius:50%; background:var(--olive); color:#fff; font-size:12px; display:grid; place-items:center; }
 
   .card { border:1px solid var(--line); border-radius:20px; padding:18px 20px; margin-top:16px; background:#fff; animation:rise .4s ease both; }
@@ -186,6 +227,7 @@
     main.planner { padding:18px; }
     .hero { padding-top:22px; } .hero h2 { font-size:34px; }
     .places { grid-template-columns:repeat(3,1fr); }
+    .placebar { flex-wrap:wrap; } .placebar input { max-width:none; }
     .phases { grid-template-columns:repeat(2,1fr); }
     .summary { grid-template-columns:1fr; }
   }
@@ -203,14 +245,24 @@
       <div class="box">
         <h3>&#128205; Route</h3>
         <div class="route">
-          <div><label for="origin">From</label><select id="origin"></select></div>
+          <div class="combo"><label for="origin">From</label>
+            <input id="origin" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="originList" autocomplete="off" spellcheck="false" placeholder="Type a city" required>
+            <ul id="originList" class="suggest hidden" role="listbox" aria-label="Cities"></ul></div>
           <button id="swap" class="swap" type="button" title="Swap cities" aria-label="Swap From and To">&#8644;</button>
-          <div><label for="destination">To</label><select id="destination"></select></div>
+          <div class="combo right"><label for="destination">To</label>
+            <input id="destination" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destinationList" autocomplete="off" spellcheck="false" placeholder="Type a city" required>
+            <ul id="destinationList" class="suggest hidden" role="listbox" aria-label="Cities"></ul></div>
         </div>
       </div>
       <div class="box">
         <h3>&#128197; When</h3>
-        <label for="date">Travel date</label><select id="date"></select>
+        <label id="dateLabel">Travel date</label>
+        <div class="datebox">
+          <input id="date" type="hidden">
+          <button id="dateBtn" class="datebtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="dateLabel dateBtn"><b id="dateText">Pick a date</b><span aria-hidden="true">&#128197;</span></button>
+          <div id="cal" class="cal hidden" role="dialog" aria-label="Choose a travel date"></div>
+        </div>
+        <div id="holnote" class="holnote hidden">&#9679; Holiday fares: prices are higher and seats sell out faster.</div>
         <div class="gap"><label for="nights">Nights</label><input id="nights" type="number" min="1" max="7" value="3" required></div>
       </div>
       <div class="box">
@@ -249,9 +301,10 @@
       <h2 id="headline">3 nights in Jaipur, <span>thoughtfully planned.</span></h2>
       <p>Tell me where and how much. I search transport and hotels, check every price in code, and book only when you say yes.</p>
       <div class="try"><small>Try</small>
-        <button type="button" data-o="Delhi" data-d="Jaipur" data-n="3" data-t="2" data-b="20000">Delhi &rarr; Jaipur, Rs 20,000 <b>&rarr;</b></button>
-        <button type="button" data-o="Pune" data-d="Goa" data-n="3" data-t="2" data-b="40000">Pune &rarr; Goa, Rs 40,000 <b>&rarr;</b></button>
-        <button type="button" data-o="Delhi" data-d="Jaipur" data-n="3" data-t="2" data-b="5000">A budget too small <b>&rarr;</b></button>
+        <button type="button" data-o="Delhi" data-d="Jaipur" data-n="3" data-t="2" data-b="20000" data-date="2026-12-17">Delhi &rarr; Jaipur, Rs 20,000 <b>&rarr;</b></button>
+        <button type="button" data-o="Pune" data-d="Goa" data-n="3" data-t="2" data-b="40000" data-date="2026-12-17">Pune &rarr; Goa, Rs 40,000 <b>&rarr;</b></button>
+        <button type="button" data-o="Delhi" data-d="Agra" data-n="2" data-t="2" data-b="30000" data-date="2026-12-31">New Year in Agra <b>&rarr;</b></button>
+        <button type="button" data-o="Delhi" data-d="Jaipur" data-n="3" data-t="2" data-b="5000" data-date="2026-12-17">A budget too small <b>&rarr;</b></button>
       </div>
       <ol class="phases" id="phases">
         <li data-p="plan"><i>1</i>Plan</li>
@@ -264,8 +317,12 @@
     <div id="note" class="note hidden"></div>
 
     <div id="empty">
-      <div class="section-title">Pick a destination <small>10 cities &middot; 15 to 22 Dec 2026</small></div>
+      <div class="placebar">
+        <div class="section-title">Pick a destination&nbsp; <small id="placeCount"></small></div>
+        <input id="placeFilter" type="search" placeholder="Search destinations" aria-label="Search destinations" autocomplete="off">
+      </div>
       <div class="places" id="places"></div>
+      <div id="noplace" class="noplace hidden">No city matches. Try Jaipur, Goa or Bombay.</div>
     </div>
 
     <div id="trace" class="card hidden">
@@ -328,7 +385,15 @@ const PLACES = {
   Kolkata:   {line: "Bridges, trams and the City of Joy"},
   Mumbai:    {line: "The sea-facing city that never sleeps"},
   Pune:      {line: "Forts, hills and a student buzz"},
+  Udaipur:   {line: "Lake palaces and rooftop sunsets"},
+  Varanasi:  {line: "Ghats, boats and evening aarti"},
+  Amritsar:  {line: "The Golden Temple and Punjabi feasts"},
+  Mysuru:    {line: "A palace of lights and sandalwood"},
+  Agra:      {line: "The Taj Mahal at sunrise"},
 };
+const ALIASES = {bombay: "Mumbai", bangalore: "Bengaluru", madras: "Chennai", calcutta: "Kolkata", "new delhi": "Delhi", panaji: "Goa", panjim: "Goa",
+                 cochin: "Kochi", mysore: "Mysuru", benares: "Varanasi", banaras: "Varanasi", kashi: "Varanasi", "pink city": "Jaipur", "taj mahal": "Agra",
+                 "golden temple": "Amritsar", "city of lakes": "Udaipur"};
 const CREDITS = {
    "Bengaluru": {
     "title": "BANGALORE PALACE",
@@ -399,6 +464,41 @@ const CREDITS = {
     "license": "CC0",
     "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "page": "https://commons.wikimedia.org/wiki/File:Sinhagad_Fort_(47642).jpg"
+   },
+   "Udaipur": {
+    "title": "City Palace, Mohan Temple and Lake Pichola, Udaipur",
+    "artist": "Jakub Hałun",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:20191207_City_Palace,_Mohan_Temple_and_Lake_Pichola,_Udaipur,_1523_7262.jpg"
+   },
+   "Varanasi": {
+    "title": "Dashashwamedh Ghat in Varanasi, Uttar Pradesh",
+    "artist": "Prashant Kharote",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dashashwamedh_Ghat_in_Varanasi,_Uttar_Pradesh.jpg"
+   },
+   "Amritsar": {
+    "title": "Hamandir Sahib (Golden Temple)",
+    "artist": "Oleg Yunakov",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hamandir_Sahib_(Golden_Temple).jpg"
+   },
+   "Mysuru": {
+    "title": "Mysuru Palace - Night View",
+    "artist": "Ingo Mehling",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mysuru_Palace_-_Night_View.jpg"
+   },
+   "Agra": {
+    "title": "Taj Mahal, Agra, India edit2",
+    "artist": "Yann; edited by King of Hearts",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Taj_Mahal,_Agra,_India_edit2.jpg"
    }
   };
 const img = (city, size) => "/static/img/" + city.toLowerCase() + (size === "s" ? "-s" : "") + ".jpg";
@@ -419,8 +519,122 @@ function creditLine(city) {
   const a = el("a", "", c.title); a.href = c.page; a.target = "_blank"; a.rel = "noopener";
   box.append("Photo: ", a, " by " + c.artist + ", " + c.license + ", via Wikimedia Commons");
 }
+/* ---------- city search: type 1 or 2 letters (or an old name like Bombay) and pick from the suggestions ---------- */
+let CITY_LIST = [], DATES = [];
+function cityMatches(q) {
+  q = q.trim().toLowerCase();
+  if (!q) return CITY_LIST.map(city => ({city}));
+  const out = [], seen = new Set(), add = m => { if (!seen.has(m.city)) { seen.add(m.city); out.push(m); } };
+  for (const c of CITY_LIST) if (c.toLowerCase().startsWith(q)) add({city: c, rank: 0, at: 0, len: q.length});
+  for (const [a, c] of Object.entries(ALIASES)) if (a.startsWith(q) || (q.length > 2 && a.includes(q))) add({city: c, rank: 1, alias: a});
+  for (const c of CITY_LIST) { const i = c.toLowerCase().indexOf(q); if (i > 0) add({city: c, rank: 2, at: i, len: q.length}); }
+  if (!out.length && q.length > 2)                                   // a typo: the letters in order, with gaps ("jpur" -> Jaipur)
+    for (const c of CITY_LIST) { let i = 0; for (const ch of c.toLowerCase()) if (ch === q[i]) i++; if (i === q.length) add({city: c, rank: 3}); }
+  return out.sort((a, b) => a.rank - b.rank || a.city.localeCompare(b.city));
+}
+function resolveCity(v) {
+  const q = (v || "").trim().toLowerCase(); if (!q) return null;
+  const exact = CITY_LIST.find(c => c.toLowerCase() === q) || ALIASES[q];
+  if (exact) return exact;
+  const m = cityMatches(q); return m.length === 1 || (m.length && m[0].rank === 0 && m.filter(x => x.rank === 0).length === 1) ? m[0].city : null;
+}
+function makeCombo(id) {
+  const input = $(id), list = $(id + "List"); let items = [], active = -1, typed = false;
+  const open = () => { list.classList.remove("hidden"); input.setAttribute("aria-expanded", "true"); };
+  const close = () => { list.classList.add("hidden"); input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); active = -1; };
+  function mark(m) {
+    const b = el("b");
+    if (m.len) { const c = m.city; b.append(c.slice(0, m.at), el("mark", "", c.slice(m.at, m.at + m.len)), c.slice(m.at + m.len)); } else b.textContent = m.city;
+    return b;
+  }
+  function render(all) {
+    items = all ? cityMatches("") : cityMatches(input.value); list.replaceChildren();
+    active = all ? items.findIndex(m => m.city === input.value) : items.length ? 0 : -1;   // focusing keeps the current city
+    if (!items.length) { list.append(el("li", "none", "No city matches \u201C" + input.value.trim() + "\u201D")); open(); return; }
+    items.forEach((m, i) => {
+      const li = el("li"); li.id = id + "-opt-" + i; li.setAttribute("role", "option");
+      const im = el("img"); im.src = img(m.city, "s"); im.alt = ""; im.loading = "lazy";
+      const txt = el("div"); txt.append(mark(m), el("small", "", m.alias ? "also called " + m.alias.replace(/\b\w/g, s => s.toUpperCase()) : (PLACES[m.city] || {}).line || ""));
+      li.append(im, txt);
+      li.addEventListener("mousedown", e => { e.preventDefault(); pick(i); });
+      list.append(li);
+    });
+    highlight(); open();
+  }
+  function highlight() {
+    [...list.children].forEach((li, i) => { li.classList.toggle("active", i === active); li.setAttribute("aria-selected", i === active ? "true" : "false"); });
+    if (active >= 0) { input.setAttribute("aria-activedescendant", id + "-opt-" + active); list.children[active].scrollIntoView({block: "nearest"}); }
+  }
+  function pick(i) {
+    input.value = items[i].city; input.classList.remove("invalid"); close();
+    const other = $(id === "origin" ? "destination" : "origin");
+    if (other.value === input.value) other.value = input.value === "Delhi" ? "Mumbai" : "Delhi";
+    showDestination();
+  }
+  input.addEventListener("focus", () => { typed = false; input.select(); render(true); });
+  input.addEventListener("input", () => { typed = true; input.classList.remove("invalid"); render(false); });
+  input.addEventListener("keydown", e => {
+    const isOpen = !list.classList.contains("hidden");
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault(); if (!isOpen) return render(false);
+      if (items.length) { active = (active + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length; highlight(); }
+    } else if (e.key === "Enter" && isOpen && active >= 0) { e.preventDefault(); pick(active); }
+    else if (e.key === "Escape" && isOpen) { e.preventDefault(); close(); }
+    else if (e.key === "Tab" && isOpen && typed && active >= 0) pick(active);
+  });
+  input.addEventListener("blur", () => {
+    close();
+    const c = resolveCity(input.value);
+    if (c) { if (c !== input.value) { input.value = c; showDestination(); } } else if (input.value.trim()) input.classList.add("invalid");
+  });
+}
+
+/* ---------- date: a calendar of the days we have data for; holiday days are marked ---------- */
+const isHoliday = d => { const day = +d.slice(8); return d.slice(5, 7) === "12" && ((day >= 24 && day <= 26) || day >= 30); };
+const prettyDate = d => new Date(d + "T00:00").toLocaleDateString("en-IN", {weekday: "short", day: "numeric", month: "short", year: "numeric"});
+const shortDate = d => new Date(d + "T00:00").toLocaleDateString("en-IN", {day: "numeric", month: "short"});
+function setDate(d) {
+  $("date").value = d; $("dateText").textContent = prettyDate(d);
+  $("holnote").classList.toggle("hidden", !isHoliday(d));
+  for (const b of $("cal").querySelectorAll(".day")) { b.classList.toggle("on", b.dataset.d === d); b.setAttribute("aria-pressed", b.dataset.d === d ? "true" : "false"); }
+}
+function buildCalendar() {
+  const cal = $("cal"); cal.replaceChildren();
+  for (const m of [...new Set(DATES.map(d => d.slice(0, 7)))]) {
+    const [y, mo] = m.split("-").map(Number);
+    cal.append(el("h4", "", new Date(y, mo - 1, 1).toLocaleDateString("en-IN", {month: "long", year: "numeric"})));
+    const g = el("div", "grid");
+    for (const w of ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]) g.append(el("div", "dow", w));
+    for (let i = 0; i < (new Date(y, mo - 1, 1).getDay() + 6) % 7; i++) g.append(el("div"));
+    for (let day = 1; day <= new Date(y, mo, 0).getDate(); day++) {
+      const d = m + "-" + String(day).padStart(2, "0"), ok = DATES.includes(d);
+      const b = el("button", "day" + (ok && isHoliday(d) ? " hol" : ""), String(day)); b.type = "button"; b.dataset.d = d; b.disabled = !ok;
+      b.setAttribute("aria-label", prettyDate(d) + (ok ? (isHoliday(d) ? ", holiday fares" : "") : ", no trips"));
+      b.addEventListener("click", () => { setDate(d); toggleCal(false); $("dateBtn").focus(); });
+      g.append(b);
+    }
+    cal.append(g);
+  }
+  const leg = el("div", "legend"); const h = el("span"); h.append(el("i"), "Holiday fares");
+  leg.append(h, el("span", "", "Trips " + shortDate(DATES[0]) + " \u2013 " + shortDate(DATES[DATES.length - 1])));
+  cal.append(leg);
+  cal.addEventListener("keydown", e => {
+    const days = [...cal.querySelectorAll(".day:not(:disabled)")], i = days.indexOf(document.activeElement);
+    const step = {ArrowRight: 1, ArrowLeft: -1, ArrowDown: 7, ArrowUp: -7}[e.key];
+    if (e.key === "Escape") { e.preventDefault(); toggleCal(false); $("dateBtn").focus(); }
+    else if (step && i >= 0) { e.preventDefault(); days[Math.max(0, Math.min(days.length - 1, i + step))].focus(); }
+  });
+}
+function toggleCal(show) {
+  $("cal").classList.toggle("hidden", !show); $("dateBtn").setAttribute("aria-expanded", String(show));
+  if (show) ($("cal").querySelector(".day.on") || $("cal").querySelector(".day:not(:disabled)")).focus();
+}
+$("dateBtn").addEventListener("click", () => toggleCal($("cal").classList.contains("hidden")));
+document.addEventListener("mousedown", e => { if (!e.target.closest(".datebox")) toggleCal(false); });
+
 function showDestination() {
   const city = $("destination").value, p = PLACES[city] || {line: ""};
+  if (!CITY_LIST.includes(city)) return;
   if ($("destName").textContent !== city) {
     const ph = $("photo"); ph.classList.add("fade");
     setTimeout(() => { ph.src = img(city); ph.alt = "Photo of " + city; ph.onload = () => ph.classList.remove("fade"); ph.onerror = () => ph.classList.remove("fade"); }, 180);
@@ -448,9 +662,10 @@ async function start() {
   if (info.real_model) $("badge").classList.add("real");
   if (info.note) { $("note").textContent = info.note; $("note").classList.remove("hidden"); }
   if (info.needs_access_code) $("codebox").classList.remove("hidden");
-  for (const id of ["origin", "destination"]) for (const c of info.cities) $(id).append(new Option(c, c));
-  for (const d of info.dates) $("date").append(new Option(d, d));
-  $("origin").value = "Delhi"; $("destination").value = "Jaipur"; $("date").value = info.dates[2];
+  CITY_LIST = info.cities; DATES = info.dates;
+  makeCombo("origin"); makeCombo("destination"); buildCalendar();
+  $("origin").value = "Delhi"; $("destination").value = "Jaipur"; setDate(DATES[2]);
+  $("placeCount").textContent = CITY_LIST.length + " cities \u00B7 " + shortDate(DATES[0]) + " to " + shortDate(DATES[DATES.length - 1]) + " 2026";
   for (const c of info.cities) {
     const b = el("button", "place"); b.type = "button"; b.dataset.city = c; b.setAttribute("aria-label", "Go to " + c);
     const im = el("img"); im.src = img(c, "s"); im.alt = ""; im.loading = "lazy";
@@ -465,6 +680,11 @@ async function start() {
   }
   showDestination(); syncWho(); setPhase("plan");
 }
+$("placeFilter").addEventListener("input", () => {
+  const q = $("placeFilter").value, keep = new Set(cityMatches(q).map(m => m.city));
+  for (const b of document.querySelectorAll(".place")) b.classList.toggle("hidden", !keep.has(b.dataset.city));
+  $("noplace").classList.toggle("hidden", keep.size > 0);
+});
 
 /* ---------- the agent's steps ---------- */
 function line(tag, node, cls) { const d = el("div", "line" + (cls ? " " + cls : "")); d.append(el("span", "tag t-" + tag, tag), node); return d; }
@@ -481,21 +701,32 @@ function stepItem(s) {
   } else li.append(line("stop", el("span", "", "The agent hands in its final answer.")));
   return li;
 }
-function showWeather(steps) {
-  const w = steps.find(s => s.tool === "get_weather" && s.ok && s.observation && typeof s.observation === "object");
-  if (!w || w.observation.high_c == null) return;
-  $("wxTemp").textContent = w.observation.high_c + "\u00B0C";
-  $("wxRain").textContent = (w.observation.rain_prob_pct ?? "?") + "% chance of rain";
+function showWeather(steps, details) {
+  const s = steps.find(s => s.tool === "get_weather" && s.ok && s.observation && typeof s.observation === "object");
+  const w = (details && details.weather) || (s && s.observation);
+  if (!w || w.high_c == null) return;
+  $("wxTemp").textContent = w.high_c + "\u00B0" + (w.low_c != null ? " / " + w.low_c + "\u00B0" : "C");
+  $("wxRain").textContent = (w.condition ? w.condition + " \u00B7 " : "") + (w.rain_prob_pct ?? "?") + "% chance of rain";
   $("wx").classList.remove("hidden");
 }
+const hm = m => Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m";
+function chips(list) { const d = el("div", "details"); for (const x of list.filter(Boolean)) d.append(el("span", "", x)); return d; }
 
 function tile(k, v, s, cls) { const t = el("div", "tile" + (cls ? " " + cls : "")); t.append(el("div", "k", k), el("div", "v", v)); if (s) t.append(el("div", "s", s)); return t; }
-function showSummary(f) {
+function showSummary(f, details) {
   const box = $("summary"); box.replaceChildren(); box.classList.add("hidden");
   if (!f || !f.transport || !f.hotel) return;
-  const t = f.transport, h = f.hotel;
-  box.append(tile(t.mode === "train" ? "\u{1F686} Train" : "\u2708\uFE0F Flight", ((t.airline || t.name || "") + " " + t.id).trim(), rs(t.price_pp) + " per person" + (t.depart ? " \u00B7 departs " + t.depart : "")));
-  box.append(tile("\u{1F3E8} Hotel", h.name, rs(h.price_per_night) + " per night" + (h.rating ? " \u00B7 rated " + h.rating : "")));
+  const t = {...f.transport, ...((details && details.transport) || {})}, h = {...f.hotel, ...((details && details.hotel) || {})};
+  const train = t.id && t.id.startsWith("T");
+  const tt = tile(train ? "\u{1F686} Train" : "\u2708\uFE0F Flight", [t.airline || t.name, t.flight_no || (t.train_no && "#" + t.train_no)].filter(Boolean).join(" ") || t.id,
+                  rs(t.price_pp) + " per person" + (t.depart ? " \u00B7 " + t.depart + (t.arrive ? " \u2192 " + t.arrive : "") : "") + " \u00B7 " + t.id);
+  tt.append(chips([t.class && "Class " + t.class, t.duration_min && hm(t.duration_min), t.duration_h && train && t.duration_h + " h",
+                   t.stops != null && (t.stops ? t.stops + " stop" : "Non-stop"), t.baggage_kg && t.baggage_kg + " kg bag"]));
+  box.append(tt);
+  const ht = tile("\u{1F3E8} Hotel", h.name, rs(h.price_per_night) + " per night" + (h.rating ? " \u00B7 rated " + h.rating : "") + (h.area ? " \u00B7 " + h.area : ""));
+  if (h.stars) ht.querySelector(".v").append(" ", el("span", "stars", "\u2605".repeat(h.stars)));
+  ht.append(chips([...(h.amenities || []).slice(0, 4), h.check_in && "Check-in " + h.check_in]));
+  box.append(ht);
   if (f.total != null && f.budget) {
     const over = f.total > f.budget, pct = Math.min(100, Math.round(f.total / f.budget * 100));
     const b = tile("Total vs budget", rs(f.total) + " of " + rs(f.budget), over ? rs(f.total - f.budget) + " over budget" : rs(f.budget - f.total) + " to spare", "budget");
@@ -507,6 +738,13 @@ function showSummary(f) {
 
 $("form").addEventListener("submit", async ev => {
   ev.preventDefault();
+  for (const id of ["origin", "destination"]) {
+    const c = resolveCity($(id).value);
+    if (!c) { $(id).classList.add("invalid"); $("status").textContent = "Pick the " + (id === "origin" ? "From" : "To") + " city from the suggestions"; $(id).focus(); return; }
+    $(id).value = c;
+  }
+  if ($("origin").value === $("destination").value) { $("destination").classList.add("invalid"); $("status").textContent = "From and To must be different cities"; return; }
+  showDestination();
   const go = $("go");
   go.disabled = true; go.innerHTML = '<span class="spin"></span>Planning ...';
   for (const id of ["steps", "stats", "checks", "gatelog"]) $(id).replaceChildren();
@@ -524,7 +762,7 @@ $("form").addEventListener("submit", async ev => {
     for (const [k, v] of [["model calls", p.model_calls], ["tool calls", p.tool_calls], ["tool errors", p.tool_errors], ["characters sent at each step", p.chars_sent.join(", ")]]) {
       const s = el("span", "stat"); s.append(k + ": ", el("b", "", String(v))); $("stats").append(s);
     }
-    showWeather(p.steps); showSummary(p.final);
+    showWeather(p.steps, p.details); showSummary(p.final, p.details);
     $("answer").textContent = p.final.text;
     if (p.checks) {
       const c = p.checks;
@@ -564,12 +802,16 @@ for (const c of document.querySelectorAll("#who .chip")) c.addEventListener("cli
 $("budgetRange").addEventListener("input", () => { $("budget").value = $("budgetRange").value; });
 $("budget").addEventListener("input", () => { $("budgetRange").value = $("budget").value; });
 $("reset").addEventListener("click", () => {
-  $("origin").value = "Delhi"; $("destination").value = "Jaipur"; $("date").selectedIndex = 2; $("nights").value = 3; $("travellers").value = 2;
+  $("origin").value = "Delhi"; $("destination").value = "Jaipur"; setDate(DATES[2]); $("nights").value = 3; $("travellers").value = 2;
+  for (const id of ["origin", "destination"]) $(id).classList.remove("invalid");
+  $("placeFilter").value = ""; $("placeFilter").dispatchEvent(new Event("input"));
   $("budget").value = $("budgetRange").value = 20000; syncWho(); showDestination(); setPhase("plan");
   for (const id of ["trace", "result"]) $(id).classList.add("hidden"); $("empty").classList.remove("hidden"); $("status").textContent = "Nothing planned yet";
 });
 for (const b of document.querySelectorAll(".try button")) b.addEventListener("click", () => {
   const d = b.dataset; $("origin").value = d.o; $("destination").value = d.d; $("nights").value = d.n; $("travellers").value = d.t;
+  if (d.date) setDate(d.date);
+  for (const id of ["origin", "destination"]) $(id).classList.remove("invalid");
   $("budget").value = $("budgetRange").value = d.b; syncWho(); showDestination(); $("form").requestSubmit();
 });
 start();

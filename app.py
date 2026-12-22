@@ -9,7 +9,7 @@ WHICH MODEL runs the agent (settings are environment variables: a .env file on y
   no key                the offline scripted stand-in (NOT a real LLM), so the app always works
 The page says which of the two is running. If the key is wrong, the app falls back to the stand-in and says why.
 ACCESS_CODE set       the page asks for this code before it runs the agent (use it with a real key: every run spends your quota)."""
-import hashlib, os, pathlib, threading, time, uuid
+import hashlib, json, os, pathlib, threading, time, uuid
 from collections import OrderedDict, deque
 from typing import Optional
 
@@ -19,9 +19,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import travel_data
-if not travel_data.OUT.exists():                                   # the synthetic travel market, made once at start-up
+def _stale():
+    try: return json.loads(travel_data.OUT.read_text(encoding="utf-8")).get("version") != travel_data.VERSION
+    except (OSError, ValueError): return True
+if _stale():                                                       # the synthetic travel market, (re)made at start-up when missing or old
     travel_data.OUT.parent.mkdir(exist_ok=True)
-    travel_data.OUT.write_text(__import__("json").dumps(travel_data.build()), encoding="utf-8")
+    travel_data.OUT.write_text(json.dumps(travel_data.build()), encoding="utf-8")
+DB = json.loads(travel_data.OUT.read_text(encoding="utf-8"))       # read once; each request gets its own World (bookings) over it
 
 import agent, fw, tools
 from llm import make_request, parse_request
@@ -111,7 +115,7 @@ def plan(trip: TripRequest, x_access_code: Optional[str] = Header(default=None))
         raise HTTPException(422, f"Choose a date from {DATES[0]} to {DATES[-1]}")
     guard(x_access_code)
     request = make_request(trip.origin, trip.destination, trip.date, trip.nights, trip.travellers, trip.budget)
-    world = tools.World(); registry = tools.Registry(world)        # a fresh pretend travel market for this request
+    world = tools.World(DB); registry = tools.Registry(world)      # a fresh pretend travel market for this request
     res = run(registry, request)                                   # the agent loop: think, act, observe, stop
     final = res["final"] or {"status": "no_answer", "text": "The agent stopped at its step limit without an answer."}
     req = parse_request([{"role": "user", "content": request}])
@@ -130,8 +134,20 @@ def plan(trip: TripRequest, x_access_code: Optional[str] = Header(default=None))
     steps = [{"step": t["step"], "thought": t.get("thought", ""), "tool": t["action"]["tool"] if t["action"] else None,
               "args": t["action"]["args"] if t["action"] else None, "ok": t["ok"], "observation": short(t["obs"])} for t in res["trace"]]
     return {"plan_id": plan_id, "request": request, "model": MODEL, "steps": steps, "final": final, "checks": checks, "bookable": bookable,
+            "details": details(final, trip),
             "stop": res["stop"], "model_calls": res["model_calls"], "tool_calls": res["tool_calls"], "tool_errors": res["tool_errors"],
             "chars_sent": res["ctx_chars"]}
+
+
+def details(final, trip):
+    """The full rows behind the plan (flight or train, hotel) and the weather on arrival, looked up by id for the page.
+    Only ids the agent chose are looked up, so this adds facts for display and never changes what was checked."""
+    by_id = lambda kind, i: next((dict(r) for r in DB[kind] if r["id"] == i), None)
+    t, h = final.get("transport") or {}, final.get("hotel") or {}
+    tid = t.get("id", "")
+    return {"transport": by_id("trains" if tid.startswith("T") else "flights", tid) if tid else None,
+            "hotel": by_id("hotels", h["id"]) if h.get("id") else None,
+            "weather": next((w for w in DB["weather"] if w["city"] == trip.destination and w["date"] == trip.date), None)}
 
 
 # --- 4. Book: only our code books, and only after a person says yes ---------------------------------------------------------------

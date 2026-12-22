@@ -1,7 +1,8 @@
 """Tools for the YatraMitra travel agent, plus a Registry that validates every call and returns errors as data."""
 import difflib, json, pathlib, re
 DATA = pathlib.Path(__file__).resolve().parent / "data" / "travel.json"
-ALIASES = {"bombay": "Mumbai", "bangalore": "Bengaluru", "madras": "Chennai", "calcutta": "Kolkata", "new delhi": "Delhi", "panaji": "Goa", "cochin": "Kochi"}
+ALIASES = {"bombay": "Mumbai", "bangalore": "Bengaluru", "madras": "Chennai", "calcutta": "Kolkata", "new delhi": "Delhi", "panaji": "Goa", "cochin": "Kochi",
+           "mysore": "Mysuru", "benares": "Varanasi", "banaras": "Varanasi", "kashi": "Varanasi"}
 
 class World:
     """The 'outside world': data, bookings made so far, and optional flaky behaviour for testing."""
@@ -24,24 +25,27 @@ def _date(world, date):
 
 def search_flights(w, origin, destination, date):
     o, d, dt = _city(w, origin), _city(w, destination), _date(w, date)
-    return [{"id": f["id"], "airline": f["airline"], "depart": f["depart"], "price_pp": f["price_pp"], "seats": f["seats"]}
+    return [{"id": f["id"], "airline": f["airline"], "depart": f["depart"], "price_pp": f["price_pp"], "seats": f["seats"],
+             **{k: f[k] for k in ("flight_no", "arrive", "duration_min", "stops") if k in f}}
             for f in w.db["flights"] if (f["origin"], f["destination"], f["date"]) == (o, d, dt) and f["seats"] > 0]
 
 def search_trains(w, origin, destination, date):
     o, d, dt = _city(w, origin), _city(w, destination), _date(w, date)
-    return [{"id": t["id"], "name": t["name"], "class": t["class"], "duration_h": t["duration_h"], "price_pp": t["price_pp"], "seats": t["seats"]}
+    return [{"id": t["id"], "name": t["name"], "class": t["class"], "duration_h": t["duration_h"], "price_pp": t["price_pp"], "seats": t["seats"],
+             **{k: t[k] for k in ("train_no", "depart", "arrive") if k in t}}
             for t in w.db["trains"] if (t["origin"], t["destination"], t["date"]) == (o, d, dt) and t["seats"] > 0]
 
 def search_hotels(w, city, max_price_per_night, check_in):
     c, dt = _city(w, city), _date(w, check_in)
-    rows = [{"id": h["id"], "name": h["name"], "price_per_night": h["price_per_night"], "rating": h["rating"], "review": h["review"]}
+    rows = [{"id": h["id"], "name": h["name"], "price_per_night": h["price_per_night"], "rating": h["rating"], "review": h["review"],
+             **{k: h[k] for k in ("stars", "area", "amenities") if k in h}}
             for h in w.db["hotels"] if h["city"] == c and h["price_per_night"] <= max_price_per_night and dt not in h["full_dates"]]
     return sorted(rows, key=lambda h: (-h["rating"], h["price_per_night"]))
 
 def get_weather(w, city, date):
     c, dt = _city(w, city), _date(w, date)
     row = next(x for x in w.db["weather"] if x["city"] == c and x["date"] == dt)
-    return {"rain_prob_pct": row["rain_prob_pct"], "high_c": row["high_c"]}
+    return {"rain_prob_pct": row["rain_prob_pct"], "high_c": row["high_c"], **{k: row[k] for k in ("low_c", "condition") if k in row}}
 
 def book_hotel(w, hotel_id, check_in, nights, idempotency_key=""):
     h = next((x for x in w.db["hotels"] if x["id"] == hotel_id), None)
@@ -54,9 +58,9 @@ def book_hotel(w, hotel_id, check_in, nights, idempotency_key=""):
     return data
 
 SPECS = {
-    "get_weather": dict(fn=get_weather, params={"city": "str", "date": "str"}, side_effect=False, doc="Rain chance (percent) and high temperature for a city on a date (YYYY-MM-DD)."),
+    "get_weather": dict(fn=get_weather, params={"city": "str", "date": "str"}, side_effect=False, doc="Rain chance (percent), high and low temperature and the sky for a city on a date (YYYY-MM-DD)."),
     "search_flights": dict(fn=search_flights, params={"origin": "str", "destination": "str", "date": "str"}, side_effect=False, doc="Available flights with price per person in rupees. An empty list means none available."),
-    "search_trains": dict(fn=search_trains, params={"origin": "str", "destination": "str", "date": "str"}, side_effect=False, doc="Available trains (3A class) with price per person in rupees. An empty list means none."),
+    "search_trains": dict(fn=search_trains, params={"origin": "str", "destination": "str", "date": "str"}, side_effect=False, doc="Available trains (3A, 2A or 1A class) with price per person in rupees. An empty list means none."),
     "search_hotels": dict(fn=search_hotels, params={"city": "str", "max_price_per_night": "int", "check_in": "str"}, side_effect=False, doc="Hotels at or under a price per night in rupees, best rated first."),
     "book_hotel": dict(fn=book_hotel, params={"hotel_id": "str", "check_in": "str", "nights": "int", "idempotency_key": "str?"}, side_effect=True, doc="BOOKS a hotel and charges money. Needs human confirmation."),
 }
