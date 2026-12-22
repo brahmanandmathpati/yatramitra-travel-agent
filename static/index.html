@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YatraMitra travel agent (fictional)</title>
+<style>
+  :root { --navy:#1F3A5F; --navy2:#16293f; --amber:#F2A900; --amber-t:#FFF4D6; --ink:#1c2733; --mute:#5f6b7a; --line:#dfe5ec;
+          --bg:#f4f6f9; --ok:#1e7d46; --ok-t:#e3f3e8; --bad:#b3261e; --bad-t:#fbe6e4; --card:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:linear-gradient(120deg,var(--navy2),var(--navy)); color:#fff; padding:22px 24px 26px; border-bottom:4px solid var(--amber); }
+  header .wrap, main { max-width:1120px; margin:0 auto; }
+  h1 { margin:0; font-size:24px; letter-spacing:.2px; }
+  header p { margin:4px 0 0; color:#c9d5e3; font-size:14px; }
+  .badge { display:inline-block; margin-top:12px; padding:4px 12px; border-radius:999px; font-size:13px; font-weight:600; background:#ffffff1f; border:1px solid #ffffff40; }
+  .badge.real { background:var(--amber); color:#2b2100; border-color:var(--amber); }
+  main { padding:22px 24px 40px; display:grid; grid-template-columns:340px 1fr; gap:22px; align-items:start; }
+  @media (max-width:860px) { main { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; box-shadow:0 1px 2px #1f3a5f0d, 0 6px 18px #1f3a5f0a; }
+  .card + .card { margin-top:18px; }
+  h2 { margin:0 0 12px; font-size:16px; color:var(--navy); }
+  label { display:block; font-size:12.5px; font-weight:600; color:var(--mute); margin:10px 0 4px; }
+  select, input { width:100%; padding:9px 10px; font:inherit; border:1px solid #c9d2dc; border-radius:9px; background:#fff; color:var(--ink); }
+  select:focus, input:focus, button:focus-visible { outline:3px solid #f2a90066; outline-offset:1px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  button { font:inherit; font-weight:650; border:0; border-radius:10px; padding:11px 16px; cursor:pointer; }
+  button.primary { width:100%; margin-top:16px; background:var(--navy); color:#fff; }
+  button.primary:hover { background:var(--navy2); }
+  button.approve { background:var(--ok); color:#fff; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid #c9d2dc; }
+  button:disabled { opacity:.55; cursor:wait; }
+  .hint { font-size:12.5px; color:var(--mute); margin-top:10px; }
+  .note { background:var(--amber-t); border-left:4px solid var(--amber); padding:9px 12px; border-radius:8px; font-size:13.5px; margin-bottom:14px; }
+  .error { background:var(--bad-t); border-left:4px solid var(--bad); padding:9px 12px; border-radius:8px; font-size:13.5px; }
+  .request { font-size:13.5px; color:var(--mute); margin:-4px 0 14px; font-style:italic; }
+  .empty { color:var(--mute); text-align:center; padding:34px 10px; }
+  ol.steps { list-style:none; margin:0; padding:0; }
+  ol.steps li { position:relative; padding:0 0 16px 40px; opacity:0; transform:translateY(6px); transition:opacity .35s, transform .35s; }
+  ol.steps li.show { opacity:1; transform:none; }
+  ol.steps li::before { content:attr(data-n); position:absolute; left:0; top:0; width:26px; height:26px; border-radius:50%; background:var(--navy); color:#fff;
+                        font-size:12.5px; font-weight:700; display:grid; place-items:center; }
+  ol.steps li::after { content:""; position:absolute; left:12px; top:28px; bottom:2px; width:2px; background:var(--line); }
+  ol.steps li:last-child::after { display:none; }
+  ol.steps li.final::before { background:var(--amber); color:#2b2100; }
+  ol.steps li.err::before { background:var(--bad); }
+  .tag { display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--mute); width:62px; }
+  .line { font-size:14px; margin:1px 0; }
+  code { font:12.5px/1.45 ui-monospace,Consolas,Menlo,monospace; background:#eef1f5; padding:1px 6px; border-radius:6px; word-break:break-word; }
+  .obs.bad code { background:var(--bad-t); color:var(--bad); }
+  .stats { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 0; }
+  .stat { background:#eef1f5; border-radius:8px; padding:5px 10px; font-size:12.5px; color:var(--mute); }
+  .stat b { color:var(--ink); }
+  .answer { font-size:16px; font-weight:600; margin:0 0 12px; }
+  .checks { display:grid; gap:6px; margin:0 0 14px; padding:0; list-style:none; }
+  .checks li { padding:7px 11px; border-radius:8px; font-size:14px; }
+  .checks li.yes { background:var(--ok-t); color:var(--ok); }
+  .checks li.no { background:var(--bad-t); color:var(--bad); }
+  .gate { border-top:1px dashed var(--line); padding-top:14px; }
+  .gate .btns { display:flex; flex-wrap:wrap; gap:10px; margin:10px 0; }
+  .gatelog { font-size:13.5px; margin:6px 0 0; padding:0; list-style:none; }
+  .gatelog li { padding:6px 10px; border-radius:8px; margin-top:6px; background:#eef1f5; }
+  .gatelog li.yes { background:var(--ok-t); color:var(--ok); } .gatelog li.no { background:var(--bad-t); color:var(--bad); }
+  .hidden { display:none; }
+  footer { max-width:1120px; margin:0 auto; padding:0 24px 30px; color:var(--mute); font-size:12.5px; }
+  .spin { display:inline-block; width:15px; height:15px; border:2.5px solid #ffffff66; border-top-color:#fff; border-radius:50%; animation:s .8s linear infinite; vertical-align:-2px; margin-right:8px; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce) { ol.steps li { transition:none; } .spin { animation:none; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>YatraMitra travel agent</h1>
+  <p>An AI agent that plans a trip within a budget, shows every step, checks its own answer and books only after you approve.</p>
+  <span id="badge" class="badge">Model: loading ...</span>
+</div></header>
+
+<main>
+  <section>
+    <div class="card">
+      <h2>Your trip</h2>
+      <form id="form">
+        <div class="row">
+          <div><label for="origin">From</label><select id="origin"></select></div>
+          <div><label for="destination">To</label><select id="destination"></select></div>
+        </div>
+        <label for="date">Travel date</label><select id="date"></select>
+        <div class="row">
+          <div><label for="nights">Nights</label><input id="nights" type="number" min="1" max="7" value="3" required></div>
+          <div><label for="travellers">Travellers</label><input id="travellers" type="number" min="1" max="6" value="2" required></div>
+        </div>
+        <label for="budget">Budget (Rs)</label><input id="budget" type="number" min="1000" max="500000" step="500" value="20000" required>
+        <div id="codebox" class="hidden"><label for="code">Access code</label><input id="code" type="password" autocomplete="off"></div>
+        <button id="go" class="primary" type="submit">Plan my trip</button>
+      </form>
+      <p class="hint">Try a budget of Rs 5,000: a good agent says no and does not make up a plan.</p>
+    </div>
+  </section>
+
+  <section>
+    <div id="note" class="note hidden"></div>
+    <div class="card">
+      <h2>What the agent did: think, act, observe, stop</h2>
+      <p id="request" class="request hidden"></p>
+      <div id="empty" class="empty">Fill in the trip and press <b>Plan my trip</b>. Each step of the agent appears here.</div>
+      <div id="error" class="error hidden"></div>
+      <ol id="steps" class="steps"></ol>
+      <div id="stats" class="stats"></div>
+    </div>
+
+    <div id="result" class="card hidden">
+      <h2>The answer, checked by code</h2>
+      <p id="answer" class="answer"></p>
+      <ul id="checks" class="checks"></ul>
+      <div id="gate" class="gate hidden">
+        <b>Approval gate.</b> The agent cannot book. Only this app's code can, and only after a person says yes.
+        <div class="btns">
+          <button id="noapprove" class="ghost" type="button">Try to book without approval</button>
+          <button id="approve" class="approve" type="button">Approve and book</button>
+        </div>
+        <ul id="gatelog" class="gatelog"></ul>
+      </div>
+      <p id="nobook" class="hint hidden"></p>
+    </div>
+  </section>
+</main>
+<footer>YatraMitra is fictional. All flights, trains, hotels and prices are synthetic and nothing is really booked. Built in the AI Agents Fundamentals class.</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const rs = n => "Rs " + Number(n).toLocaleString("en-IN");
+let planId = null;
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function headers() { const h = {"Content-Type": "application/json"}; if ($("code").value) h["X-Access-Code"] = $("code").value; return h; }
+async function call(path, body) {
+  const r = await fetch(path, {method: "POST", headers: headers(), body: JSON.stringify(body)});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The request was not accepted (" + r.status + "). Check the form values.");
+  return data;
+}
+
+async function start() {
+  const info = await (await fetch("/api/info")).json();
+  $("badge").textContent = "Model: " + info.model;
+  if (info.real_model) $("badge").classList.add("real");
+  if (info.note) { $("note").textContent = info.note; $("note").classList.remove("hidden"); }
+  if (info.needs_access_code) $("codebox").classList.remove("hidden");
+  for (const id of ["origin", "destination"]) for (const c of info.cities) $(id).append(new Option(c, c));
+  for (const d of info.dates) $("date").append(new Option(d, d));
+  $("origin").value = "Delhi"; $("destination").value = "Jaipur"; $("date").value = info.dates[2];
+}
+
+function line(tag, node, cls) { const d = el("div", "line" + (cls ? " " + cls : "")); d.append(el("span", "tag", tag), node); return d; }
+function obsText(o) {
+  if (o && typeof o === "object" && "rows" in o) return o.rows + " result" + (o.rows === 1 ? "" : "s") + (o.rows ? ", for example " + JSON.stringify(o.first[0]) : " (nothing available)");
+  return typeof o === "string" ? o : JSON.stringify(o);
+}
+function stepItem(s) {
+  const li = el("li", s.tool ? (s.ok ? "" : "err") : "final"); li.dataset.n = s.step;
+  if (s.thought) li.append(line("think", el("span", "", s.thought)));
+  if (s.tool) {
+    li.append(line("act", el("code", "", s.tool + "(" + JSON.stringify(s.args) + ")")));
+    li.append(line(s.ok ? "observe" : "error", el("code", "", obsText(s.observation)), s.ok ? "obs" : "obs bad"));
+  } else li.append(line("stop", el("span", "", "The agent hands in its final answer.")));
+  return li;
+}
+
+$("form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const go = $("go");
+  go.disabled = true; go.innerHTML = '<span class="spin"></span>The agent is working ...';
+  for (const id of ["steps", "stats", "checks", "gatelog"]) $(id).replaceChildren();
+  for (const id of ["error", "result", "gate", "nobook", "request"]) $(id).classList.add("hidden");
+  $("empty").classList.add("hidden"); $("approve").textContent = "Approve and book";
+  try {
+    const p = await call("/api/plan", {origin: $("origin").value, destination: $("destination").value, date: $("date").value,
+                                       nights: +$("nights").value, travellers: +$("travellers").value, budget: +$("budget").value});
+    planId = p.plan_id;
+    $("request").textContent = "Sent to the agent: \u201C" + p.request + "\u201D"; $("request").classList.remove("hidden");
+    const items = p.steps.map(stepItem); $("steps").append(...items);
+    for (const li of items) { await new Promise(r => setTimeout(r, 380)); li.classList.add("show"); }
+    for (const [k, v] of [["model calls", p.model_calls], ["tool calls", p.tool_calls], ["tool errors", p.tool_errors], ["characters sent at each step", p.chars_sent.join(", ")]]) {
+      const s = el("span", "stat"); s.append(k + ": ", el("b", "", String(v))); $("stats").append(s);
+    }
+    $("answer").textContent = p.final.text;
+    if (p.checks) {
+      const c = p.checks;
+      for (const [ok, yes, no] of [[c.grounded, "Every id and price came from a tool result", "Not grounded: " + c.problems.join("; ")],
+                                   [c.arithmetic, "The total adds up (checked in code, not by the model)", "The total does not add up"],
+                                   [c.within_budget, "Within the budget", "Over the budget"]])
+        $("checks").append(el("li", ok ? "yes" : "no", (ok ? "\u2713 " : "\u2717 ") + (ok ? yes : no)));
+    }
+    if (p.bookable) $("gate").classList.remove("hidden");
+    else { $("nobook").textContent = p.checks ? "NOT BOOKED: the plan did not pass every check, so there is nothing to approve."
+                                              : "No plan was made, so there is nothing to check or book."; $("nobook").classList.remove("hidden"); }
+    $("result").classList.remove("hidden");
+  } catch (e) { $("error").textContent = e.message; $("error").classList.remove("hidden"); }
+  go.disabled = false; go.textContent = "Plan my trip";
+});
+
+async function book(approve) {
+  try {
+    const b = await call("/api/book", {plan_id: planId, approve});
+    let text, cls;
+    if (!b.booked) { text = "Refused by the tool layer: " + b.message + ". Bookings on record: " + b.bookings_on_record + "."; cls = "no"; }
+    else if (b.duplicate_request) { text = "Same request again (same idempotency key): still booking " + b.booking_id + ". Bookings on record: " + b.bookings_on_record + ", not " + b.approved_clicks + "."; cls = ""; }
+    else { text = "Booked: " + b.booking_id + ", " + b.hotel + ", " + b.nights + " nights, " + rs(b.total_rs) + ". Bookings on record: " + b.bookings_on_record + "."; cls = "yes";
+           $("approve").textContent = "Click approve again (a double click)"; }
+    $("gatelog").append(el("li", cls, text));
+  } catch (e) { $("gatelog").append(el("li", "no", e.message)); }
+}
+$("approve").addEventListener("click", () => book(true));
+$("noapprove").addEventListener("click", () => book(false));
+start();
+</script>
+</body>
+</html>
