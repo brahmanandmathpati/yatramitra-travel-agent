@@ -8,7 +8,7 @@
 
 <br>
 
-[![Live demo](https://img.shields.io/badge/▶%20%20Open%20the%20live%20demo-293225?style=for-the-badge)](https://yatramitra-travel-agent.onrender.com/)
+[![Live demo](https://img.shields.io/badge/▶%20%20Open%20the%20live%20demo-293225?style=for-the-badge)](https://yatramitra-travel-agent-1.onrender.com/)
 &nbsp;
 [![Model](https://img.shields.io/badge/Model-groq%20·%20gpt--oss--120b-788F40?style=for-the-badge)](#-which-model-runs)
 
