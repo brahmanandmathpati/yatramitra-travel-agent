@@ -15,6 +15,7 @@ from typing import Optional
 
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import travel_data
@@ -49,6 +50,7 @@ recent, lock = deque(), threading.Lock()
 PLANS = OrderedDict()                                              # plan_id -> what the Approve button needs. In memory: lost on restart.
 
 app = FastAPI(title="YatraMitra travel agent (fictional)")
+app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")      # the page's photos (static/img) and other files
 
 
 class TripRequest(BaseModel):

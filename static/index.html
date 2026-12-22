@@ -5,206 +5,403 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YatraMitra travel agent (fictional)</title>
 <meta name="description" content="An AI agent that plans a trip within a budget, shows every step, checks its own answer in code and books only after you approve.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231F3A5F'/%3E%3Cpath d='M12 36l40-18-12 30-10-9-8 8-2-12z' fill='%23F2A900'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23293225'/%3E%3Cpath d='M12 44 28 18l8 13 5-7 11 20z' fill='%23A1A15A'/%3E%3Ccircle cx='46' cy='18' r='5' fill='%23F2C46B'/%3E%3C/svg%3E">
 <style>
-  :root { --navy:#1F3A5F; --navy2:#122338; --indigo:#3a4fa3; --amber:#F2A900; --amber-t:#FFF4D6; --ink:#1c2733; --mute:#5f6b7a; --line:#e1e7ef;
-          --bg:#f3f5fa; --ok:#1e7d46; --ok-t:#e3f3e8; --bad:#b3261e; --bad-t:#fbe6e4; --card:#fff; --teal:#0e7c86; --teal-t:#e0f3f4;
-          --ind-t:#e8ebf8; --radius:16px; }
+  :root {
+    --bg:#F3F5EF; --paper:#F7F8F4; --card:#fff; --ink:#1f261d; --mute:#6b7468; --line:#e2e7dc;
+    --forest:#293225; --olive:#788F40; --olive2:#A1A15A; --olive-t:#eef2e2; --sage:#ABC0BC; --sage-t:#e8efec;
+    --terra:#A6432A; --terra-t:#f8e7e1; --sky:#72A7C2; --sky-t:#e4f0f6; --slate:#607787; --sun:#F2C46B;
+    --ok:#4f7a2a; --ok-t:#e9f1df; --bad:#A6432A; --bad-t:#f8e7e1; --r:22px;
+  }
   * { box-sizing:border-box; }
   html { scroll-behavior:smooth; }
-  body { margin:0; font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink);
-         background:radial-gradient(1200px 500px at 50% -120px,#dfe6f5,transparent 70%),var(--bg); }
+  body { margin:0; font:15px/1.55 "Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; color:var(--ink);
+         background:radial-gradient(900px 500px at 0% 0%,#e3ebe0,transparent 60%),radial-gradient(900px 600px at 100% 100%,#dfeaf0,transparent 60%),var(--bg); min-height:100vh; }
+  button, select, input { font:inherit; color:inherit; }
+  .hidden { display:none !important; }
 
-  /* ---------- hero ---------- */
-  header { position:relative; overflow:hidden; color:#fff; padding:34px 24px 40px;
-           background:radial-gradient(600px 260px at 85% -40px,#3a4fa355,transparent 70%),linear-gradient(120deg,var(--navy2),var(--navy)); border-bottom:4px solid var(--amber); }
-  header::after { content:""; position:absolute; right:-60px; bottom:-90px; width:300px; height:300px; border-radius:50%; border:2px dashed #ffffff22; }
-  header .wrap, main { max-width:1120px; margin:0 auto; }
-  .brand { display:flex; align-items:center; gap:14px; }
-  .logo { width:50px; height:50px; border-radius:14px; background:#ffffff14; border:1px solid #ffffff2e; display:grid; place-items:center; flex:none; }
-  .logo svg { width:28px; height:28px; }
-  h1 { margin:0; font-size:28px; letter-spacing:.2px; line-height:1.15; }
-  header p.sub { margin:10px 0 0; color:#cbd7e6; font-size:15px; max-width:660px; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; align-items:center; }
-  .pill { display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:999px; font-size:12.5px; font-weight:600; background:#ffffff17; border:1px solid #ffffff30; }
-  .badge { background:#ffffff24; }
-  .badge::before { content:""; width:8px; height:8px; border-radius:50%; background:#7ee0a3; box-shadow:0 0 0 0 #7ee0a3aa; animation:pulse 2s infinite; }
-  .badge.real { background:var(--amber); color:#2b2100; border-color:var(--amber); }
-  .badge.real::before { background:#2b2100; box-shadow:none; animation:none; }
-  @keyframes pulse { 70% { box-shadow:0 0 0 7px #7ee0a300; } 100% { box-shadow:0 0 0 0 #7ee0a300; } }
+  /* ---------- shell: sidebar | planner | destination ---------- */
+  .shell { max-width:1440px; margin:0 auto; padding:18px; display:grid; grid-template-columns:300px minmax(0,1fr) 340px; gap:18px; align-items:start; }
+  .panel { background:var(--card); border-radius:var(--r); box-shadow:0 1px 2px #29322510, 0 18px 40px #2932250d; }
 
-  /* ---------- layout ---------- */
-  main { padding:26px 24px 40px; display:grid; grid-template-columns:350px 1fr; gap:24px; align-items:start; }
-  main > section:first-child { position:sticky; top:18px; }
-  @media (max-width:880px) { main { grid-template-columns:1fr; } main > section:first-child { position:static; } h1 { font-size:24px; } }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px; box-shadow:0 1px 2px #1f3a5f0d, 0 10px 28px #1f3a5f0d; }
-  .card + .card { margin-top:20px; }
-  h2 { margin:0 0 14px; font-size:16px; color:var(--navy); display:flex; align-items:center; gap:9px; }
-  h2 .ic { width:26px; height:26px; border-radius:8px; background:var(--ind-t); color:var(--indigo); display:grid; place-items:center; font-size:14px; flex:none; }
+  /* ---------- left: your trip ---------- */
+  aside.trip { padding:22px 18px 18px; position:sticky; top:18px; }
+  .trip h2 { margin:0; font-size:24px; letter-spacing:-.3px; }
+  .trip .status { margin:0 0 16px; color:var(--mute); font-size:13.5px; }
+  .box { background:var(--paper); border:1px solid var(--line); border-radius:18px; padding:14px; margin-bottom:12px; }
+  .box h3 { margin:0 0 10px; font-size:13.5px; font-weight:700; color:var(--forest); display:flex; align-items:center; gap:7px; }
+  label { display:block; font-size:11.5px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--mute); margin:0 0 5px; }
+  select, input[type=number], input[type=password] { width:100%; padding:9px 11px; border:1px solid #d6ddd0; border-radius:12px; background:#fff; transition:border-color .15s, box-shadow .15s; }
+  select:focus, input:focus { outline:none; border-color:var(--olive); box-shadow:0 0 0 4px #788f4026; }
+  button:focus-visible { outline:3px solid #a1a15a88; outline-offset:2px; }
+  .route { display:grid; grid-template-columns:1fr 34px 1fr; gap:6px; align-items:end; }
+  .swap { height:40px; border:0; border-radius:12px; background:var(--olive-t); color:var(--olive); cursor:pointer; font-size:16px; }
+  .swap:hover { background:#e2e9cf; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .gap { margin-top:10px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+  .chip { border:1px solid #d6ddd0; background:#fff; border-radius:999px; padding:5px 12px; font-size:13px; font-weight:600; cursor:pointer; transition:background .15s, border-color .15s; }
+  .chip:hover { border-color:var(--olive2); }
+  .chip.on { background:var(--olive2); border-color:var(--olive2); color:#fff; }
+  input[type=range] { width:100%; accent-color:var(--olive); margin:10px 0 2px; }
+  .scale { display:flex; justify-content:space-between; font-size:11.5px; color:var(--mute); }
+  .actions { display:grid; grid-template-columns:auto 1fr; gap:8px; margin-top:14px; }
+  .btn { border:0; border-radius:999px; padding:12px 16px; font-weight:700; cursor:pointer; transition:transform .12s, box-shadow .15s, background .15s; }
+  .btn:active:not(:disabled) { transform:translateY(1px); }
+  .btn.ghost { background:#fff; border:1px solid #d6ddd0; color:var(--forest); }
+  .btn.ghost:hover { background:var(--paper); }
+  .btn.primary { background:var(--forest); color:#fff; box-shadow:0 8px 18px #29322533; }
+  .btn.primary:hover:not(:disabled) { background:#1c231a; box-shadow:0 10px 22px #29322555; }
+  .btn.approve { background:var(--olive); color:#fff; }
+  .btn.approve:hover { background:#677c35; }
+  .btn:disabled { opacity:.6; cursor:wait; }
+  .spin { display:inline-block; width:14px; height:14px; border:2.5px solid #ffffff66; border-top-color:#fff; border-radius:50%; animation:s .8s linear infinite; vertical-align:-2px; margin-right:8px; }
+  @keyframes s { to { transform:rotate(360deg); } }
 
-  /* ---------- form ---------- */
-  label { display:block; font-size:12px; font-weight:700; letter-spacing:.3px; text-transform:uppercase; color:var(--mute); margin:12px 0 5px; }
-  select, input { width:100%; padding:10px 12px; font:inherit; border:1px solid #cdd6e1; border-radius:10px; background:#fff; color:var(--ink); transition:border-color .15s, box-shadow .15s; }
-  select:hover, input:hover { border-color:#aab6c5; }
-  select:focus, input:focus { outline:none; border-color:var(--indigo); box-shadow:0 0 0 4px #3a4fa326; }
-  button:focus-visible { outline:3px solid #f2a90088; outline-offset:2px; }
-  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .route { display:grid; grid-template-columns:1fr auto 1fr; gap:8px; align-items:end; }
-  .route label { margin-top:12px; }
-  button { font:inherit; font-weight:650; border:0; border-radius:11px; padding:11px 16px; cursor:pointer; transition:transform .12s, box-shadow .15s, background .15s; }
-  button:active:not(:disabled) { transform:translateY(1px); }
-  button.swap { width:38px; height:40px; padding:0; background:var(--ind-t); color:var(--indigo); font-size:17px; }
-  button.swap:hover { background:#d9def3; }
-  button.primary { width:100%; margin-top:18px; padding:13px 16px; font-size:15.5px; background:linear-gradient(120deg,var(--indigo),var(--navy)); color:#fff; box-shadow:0 8px 18px #1f3a5f33; }
-  button.primary:hover:not(:disabled) { box-shadow:0 10px 22px #1f3a5f55; transform:translateY(-1px); }
-  button.approve { background:var(--ok); color:#fff; }
-  button.approve:hover { background:#18683a; }
-  button.ghost { background:#fff; color:var(--navy); border:1px solid #c9d2dc; }
-  button.ghost:hover { background:#f3f6fa; }
-  button:disabled { opacity:.6; cursor:wait; }
-  .hint { font-size:12.5px; color:var(--mute); margin:12px 0 0; }
-  .try { margin-top:16px; padding-top:14px; border-top:1px dashed var(--line); }
-  .try b { font-size:12px; letter-spacing:.3px; text-transform:uppercase; color:var(--mute); }
-  .ex { display:flex; flex-wrap:wrap; gap:8px; margin-top:9px; }
-  .ex button { padding:6px 12px; font-size:12.5px; font-weight:600; border-radius:999px; background:#fff; color:var(--navy); border:1px solid #cdd6e1; }
-  .ex button:hover { background:var(--ind-t); border-color:var(--indigo); }
-  .note { background:var(--amber-t); border-left:4px solid var(--amber); padding:10px 14px; border-radius:10px; font-size:13.5px; margin-bottom:16px; }
-  .error { background:var(--bad-t); border-left:4px solid var(--bad); padding:10px 14px; border-radius:10px; font-size:13.5px; }
+  /* ---------- centre: planner ---------- */
+  main.planner { padding:22px 28px 30px; min-height:calc(100vh - 36px); }
+  .top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .top h1 { margin:0; font-size:22px; letter-spacing:-.3px; }
+  .where { color:var(--mute); font-size:13.5px; margin-top:2px; }
+  .badge { display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:999px; font-size:12.5px; font-weight:700; background:var(--sage-t); color:var(--forest); white-space:nowrap; }
+  .badge::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--slate); }
+  .badge.real { background:var(--sun); color:#3b2a00; }
+  .badge.real::before { background:#3b2a00; animation:pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity:.35; } }
 
-  /* ---------- steps ---------- */
-  .request { font-size:13.5px; color:var(--mute); margin:-4px 0 16px; font-style:italic; background:#f6f8fc; border-radius:10px; padding:9px 12px; }
-  .empty { color:var(--mute); text-align:center; padding:40px 12px 36px; }
-  .empty .big { font-size:34px; display:block; margin-bottom:6px; }
+  .hero { padding:46px 0 18px; max-width:640px; }
+  .eyebrow { display:inline-flex; align-items:center; gap:9px; padding:5px 12px 5px 5px; border-radius:999px; background:var(--olive-t); color:#4c5a24; font-size:11.5px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; }
+  .eyebrow i { width:22px; height:22px; border-radius:50%; background:var(--forest); display:grid; place-items:center; color:#fff; font-style:normal; font-size:11px; }
+  .hero h2 { margin:18px 0 0; font-size:46px; line-height:1.05; letter-spacing:-1.3px; font-weight:800; }
+  .hero h2 span { color:var(--olive); display:block; }
+  .hero p { margin:14px 0 0; color:var(--mute); font-size:16px; max-width:560px; }
+  .try { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:20px; }
+  .try small { color:var(--mute); margin-right:2px; }
+  .try button { border:1px solid #d6ddd0; background:#fff; border-radius:999px; padding:7px 14px; font-size:13px; font-weight:600; cursor:pointer; }
+  .try button:hover { border-color:var(--olive2); background:var(--paper); }
+  .try button b { color:var(--terra); font-weight:700; }
+  .phases { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:24px 0 8px; padding:0; list-style:none; }
+  .phases li { display:flex; align-items:center; gap:9px; padding:10px 12px; border-radius:14px; background:var(--paper); color:var(--mute); font-size:13.5px; font-weight:600; border:1px solid transparent; transition:all .25s; }
+  .phases li i { width:22px; height:22px; border-radius:50%; border:1.5px solid #cdd4c6; display:grid; place-items:center; font-style:normal; font-size:11.5px; flex:none; background:#fff; }
+  .phases li.active { background:var(--olive-t); color:var(--forest); border-color:#d9e2c0; }
+  .phases li.active i { border-color:var(--olive); color:var(--olive); }
+  .phases li.done { color:var(--forest); }
+  .phases li.done i { background:var(--olive); border-color:var(--olive); color:#fff; }
+  .phases li.stop i { background:var(--terra); border-color:var(--terra); color:#fff; }
+
+  .section-title { margin:26px 0 12px; font-size:15px; font-weight:800; color:var(--forest); display:flex; justify-content:space-between; align-items:baseline; }
+  .section-title small { color:var(--mute); font-weight:500; font-size:12.5px; }
+  .places { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+  .place { position:relative; border:0; padding:0; border-radius:16px; overflow:hidden; aspect-ratio:3/4; cursor:pointer; background:#dfe6da; outline:2px solid transparent; outline-offset:2px; transition:transform .2s, outline-color .2s; }
+  .place img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s; }
+  .place:hover img { transform:scale(1.06); }
+  .place::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 45%,#0009); }
+  .place span { position:absolute; left:10px; bottom:9px; z-index:1; color:#fff; font-weight:700; font-size:13.5px; text-shadow:0 1px 3px #0006; }
+  .place.on { outline-color:var(--olive); }
+  .place.on::before { content:"\2713"; position:absolute; top:8px; right:8px; z-index:1; width:22px; height:22px; border-radius:50%; background:var(--olive); color:#fff; font-size:12px; display:grid; place-items:center; }
+
+  .card { border:1px solid var(--line); border-radius:20px; padding:18px 20px; margin-top:16px; background:#fff; animation:rise .4s ease both; }
+  .card h3 { margin:0 0 12px; font-size:15.5px; color:var(--forest); }
+  @keyframes rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .note { background:#fff7e3; border-left:4px solid var(--sun); padding:10px 14px; border-radius:12px; font-size:13.5px; margin-top:16px; }
+  .error { background:var(--bad-t); border-left:4px solid var(--bad); padding:10px 14px; border-radius:12px; font-size:13.5px; margin-top:4px; }
+  .request { font-size:13.5px; color:var(--mute); margin:-2px 0 16px; font-style:italic; background:var(--paper); border-radius:12px; padding:9px 12px; }
   ol.steps { list-style:none; margin:0; padding:0; }
-  ol.steps li { position:relative; padding:0 0 18px 44px; opacity:0; transform:translateY(8px); transition:opacity .4s, transform .4s; }
+  ol.steps li { position:relative; padding:0 0 18px 42px; opacity:0; transform:translateY(8px); transition:opacity .4s, transform .4s; }
   ol.steps li.show { opacity:1; transform:none; }
-  ol.steps li::before { content:attr(data-n); position:absolute; left:0; top:0; width:28px; height:28px; border-radius:50%; background:var(--navy); color:#fff;
-                        font-size:13px; font-weight:700; display:grid; place-items:center; box-shadow:0 0 0 4px #fff; z-index:1; }
+  ol.steps li::before { content:attr(data-n); position:absolute; left:0; top:0; width:28px; height:28px; border-radius:50%; background:var(--forest); color:#fff; font-size:12.5px; font-weight:700; display:grid; place-items:center; box-shadow:0 0 0 4px #fff; z-index:1; }
   ol.steps li::after { content:""; position:absolute; left:13px; top:30px; bottom:0; width:2px; background:var(--line); }
   ol.steps li:last-child::after { display:none; }
-  ol.steps li.final::before { background:var(--amber); color:#2b2100; }
-  ol.steps li.err::before { background:var(--bad); }
-  .tag { display:inline-block; vertical-align:1px; margin-right:9px; min-width:62px; text-align:center; padding:1px 8px; border-radius:6px; font-size:10.5px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; }
-  .t-think { background:var(--ind-t); color:var(--indigo); } .t-act { background:var(--amber-t); color:#8a5d00; } .t-observe { background:var(--teal-t); color:var(--teal); }
-  .t-error { background:var(--bad-t); color:var(--bad); } .t-stop { background:var(--ok-t); color:var(--ok); }
+  ol.steps li.final::before { background:var(--olive2); }
+  ol.steps li.err::before { background:var(--terra); }
+  .tag { display:inline-block; vertical-align:1px; margin-right:9px; min-width:64px; text-align:center; padding:1px 8px; border-radius:7px; font-size:10.5px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; }
+  .t-think { background:var(--sky-t); color:#3d6f88; } .t-act { background:var(--olive-t); color:#566a26; } .t-observe { background:var(--sage-t); color:#4d6a64; }
+  .t-error { background:var(--bad-t); color:var(--bad); } .t-stop { background:#f3efd9; color:#6f6a26; }
   .line { font-size:14px; margin:3px 0; }
-  code { font:12.5px/1.5 ui-monospace,Consolas,Menlo,monospace; background:#eef1f6; padding:2px 7px; border-radius:6px; word-break:break-word; }
+  code { font:12.5px/1.5 ui-monospace,Consolas,Menlo,monospace; background:#f1f3ed; padding:2px 7px; border-radius:6px; word-break:break-word; }
   .obs.bad code { background:var(--bad-t); color:var(--bad); }
-  .stats { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 0; }
-  .stat { background:#f0f3f8; border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:12.5px; color:var(--mute); }
+  .stats { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+  .stat { background:var(--paper); border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:12.5px; color:var(--mute); }
   .stat b { color:var(--ink); }
 
-  /* ---------- result ---------- */
-  #result { animation:rise .45s ease both; }
-  @keyframes rise { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
-  .summary { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 0 14px; }
-  @media (max-width:560px) { .summary { grid-template-columns:1fr; } }
-  .tile { border:1px solid var(--line); border-radius:14px; padding:13px 15px; background:linear-gradient(180deg,#fff,#f8f9fd); }
+  .summary { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px; }
+  .tile { border-radius:16px; padding:13px 15px; background:var(--paper); border:1px solid var(--line); }
   .tile .k { font-size:11px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:var(--mute); }
-  .tile .v { font-size:16.5px; font-weight:700; color:var(--navy); margin-top:2px; }
+  .tile .v { font-size:16.5px; font-weight:800; color:var(--forest); margin-top:2px; }
   .tile .s { font-size:13px; color:var(--mute); }
   .budget { grid-column:1 / -1; }
-  .bar { height:10px; border-radius:999px; background:#e8ecf3; overflow:hidden; margin:9px 0 5px; }
-  .bar i { display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,#2fa563,var(--ok)); transition:width .9s cubic-bezier(.2,.8,.2,1); }
-  .bar.over i { background:linear-gradient(90deg,#e0675f,var(--bad)); }
+  .bar { height:10px; border-radius:999px; background:#e6eadf; overflow:hidden; margin:9px 0 5px; }
+  .bar i { display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,var(--olive2),var(--olive)); transition:width .9s cubic-bezier(.2,.8,.2,1); }
+  .bar.over i { background:linear-gradient(90deg,#d07a5f,var(--terra)); }
   .answer { font-size:15.5px; font-weight:600; margin:0 0 12px; }
   .checks { display:grid; gap:7px; margin:0 0 16px; padding:0; list-style:none; }
-  .checks li { padding:8px 12px; border-radius:10px; font-size:14px; }
+  .checks li { padding:8px 12px; border-radius:12px; font-size:14px; }
   .checks li.yes { background:var(--ok-t); color:var(--ok); }
   .checks li.no { background:var(--bad-t); color:var(--bad); }
   .gate { border-top:1px dashed var(--line); padding-top:16px; }
   .gate .btns { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0 4px; }
   .gatelog { font-size:13.5px; margin:6px 0 0; padding:0; list-style:none; }
-  .gatelog li { padding:8px 12px; border-radius:10px; margin-top:8px; background:#eef1f6; animation:rise .3s ease both; }
+  .gatelog li { padding:8px 12px; border-radius:12px; margin-top:8px; background:var(--paper); animation:rise .3s ease both; }
   .gatelog li.yes { background:var(--ok-t); color:var(--ok); } .gatelog li.no { background:var(--bad-t); color:var(--bad); }
-  .hidden { display:none !important; }
-  footer { max-width:1120px; margin:0 auto; padding:0 24px 34px; color:var(--mute); font-size:12.5px; }
+  .hint { font-size:12.5px; color:var(--mute); margin:10px 0 0; }
+
+  /* ---------- right: destination photo ---------- */
+  aside.dest { position:sticky; top:18px; height:calc(100vh - 36px); min-height:560px; border-radius:var(--r); overflow:hidden; background:#cfd9cc; box-shadow:0 18px 40px #2932251a; }
+  .dest img.photo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:opacity .5s; }
+  .dest img.photo.fade { opacity:0; }
+  .dest::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,#0000 55%,#0008); pointer-events:none; }
+  .glass { position:absolute; z-index:1; left:14px; right:14px; background:#ffffffd9; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-radius:18px; padding:13px 16px; box-shadow:0 8px 24px #0000001a; }
+  .glass.top { top:14px; display:block; }
+  .glass.top .city { display:block; margin:2px 0 1px; }
+  .glass .k { font-size:11px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--mute); }
+  .glass .city { font-size:22px; font-weight:800; color:var(--forest); letter-spacing:-.3px; }
+  .glass .tagline { font-size:13.5px; color:#4b5448; }
+  .glass.wx { bottom:46px; display:flex; gap:14px; align-items:center; }
+  .glass.wx b { font-size:22px; color:var(--forest); }
+  .credit { position:absolute; z-index:1; left:16px; right:16px; bottom:12px; color:#ffffffd9; font-size:11px; line-height:1.35; text-shadow:0 1px 2px #0008; }
+  .credit a { color:#fff; }
+
+  footer { max-width:1440px; margin:0 auto; padding:0 26px 28px; color:var(--mute); font-size:12.5px; }
   footer b { color:var(--ink); }
-  .spin { display:inline-block; width:15px; height:15px; border:2.5px solid #ffffff66; border-top-color:#fff; border-radius:50%; animation:s .8s linear infinite; vertical-align:-2px; margin-right:8px; }
-  @keyframes s { to { transform:rotate(360deg); } }
-  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } ol.steps li { opacity:1; transform:none; } html { scroll-behavior:auto; } }
+  footer details { margin-top:6px; }
+  footer summary { cursor:pointer; }
+  footer ul { margin:6px 0 0; padding-left:18px; }
+  footer a { color:var(--slate); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1240px) {
+    .shell { grid-template-columns:290px minmax(0,1fr); }
+    aside.dest { grid-column:2; grid-row:1; position:relative; top:0; height:280px; min-height:0; }
+    main.planner { grid-column:2; min-height:0; }
+    aside.trip { grid-row:1 / span 2; }
+    .glass.wx { bottom:auto; top:14px; left:auto; right:14px; }
+    .glass.top { right:auto; max-width:60%; }
+  }
+  @media (max-width:860px) {
+    .shell { grid-template-columns:1fr; padding:10px; }
+    .planner .top { flex-wrap:wrap; gap:10px; }
+    .planner .top h1 { white-space:nowrap; }
+    aside.trip, aside.dest, main.planner { grid-column:1; grid-row:auto; position:relative; top:0; }
+    aside.dest { order:-1; height:240px; }
+    main.planner { padding:18px; }
+    .hero { padding-top:22px; } .hero h2 { font-size:34px; }
+    .places { grid-template-columns:repeat(3,1fr); }
+    .phases { grid-template-columns:repeat(2,1fr); }
+    .summary { grid-template-columns:1fr; }
+  }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } ol.steps li { opacity:1; transform:none; } }
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <div class="brand">
-    <div class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M8 36l46-20-14 34-11-10-9 9-2-13z" fill="#F2A900"/></svg></div>
-    <h1>YatraMitra travel agent</h1>
-  </div>
-  <p class="sub">An AI agent that plans a trip within a budget, shows every step, checks its own answer in code and books only after you approve.</p>
-  <div class="chips">
-    <span id="badge" class="pill badge">Model: loading ...</span>
-    <span class="pill">&#128065; Every step visible</span>
-    <span class="pill">&#10003; Answer checked by code</span>
-    <span class="pill">&#128274; Human approval to book</span>
-  </div>
-</div></header>
+<div class="shell">
 
-<main>
-  <section>
-    <div class="card">
-      <h2><span class="ic">&#9992;</span>Your trip</h2>
-      <form id="form">
+  <!-- ===== left: the trip form ===== -->
+  <aside class="trip panel">
+    <h2>Your trip</h2>
+    <p id="status" class="status">Nothing planned yet</p>
+    <form id="form">
+      <div class="box">
+        <h3>&#128205; Route</h3>
         <div class="route">
           <div><label for="origin">From</label><select id="origin"></select></div>
           <button id="swap" class="swap" type="button" title="Swap cities" aria-label="Swap From and To">&#8644;</button>
           <div><label for="destination">To</label><select id="destination"></select></div>
         </div>
+      </div>
+      <div class="box">
+        <h3>&#128197; When</h3>
         <label for="date">Travel date</label><select id="date"></select>
-        <div class="row">
-          <div><label for="nights">Nights</label><input id="nights" type="number" min="1" max="7" value="3" required></div>
-          <div><label for="travellers">Travellers</label><input id="travellers" type="number" min="1" max="6" value="2" required></div>
-        </div>
-        <label for="budget">Budget (Rs)</label><input id="budget" type="number" min="1000" max="500000" step="500" value="20000" required>
-        <div id="codebox" class="hidden"><label for="code">Access code</label><input id="code" type="password" autocomplete="off"></div>
-        <button id="go" class="primary" type="submit">Plan my trip</button>
-      </form>
-      <div class="try">
-        <b>Try an example</b>
-        <div class="ex">
-          <button type="button" data-o="Delhi" data-d="Jaipur" data-n="3" data-t="2" data-b="20000">Delhi &rarr; Jaipur &middot; Rs 20,000</button>
-          <button type="button" data-o="Pune" data-d="Goa" data-n="3" data-t="2" data-b="40000">Pune &rarr; Goa &middot; Rs 40,000</button>
-          <button type="button" data-o="Delhi" data-d="Jaipur" data-n="3" data-t="2" data-b="5000">Too small a budget &middot; Rs 5,000</button>
+        <div class="gap"><label for="nights">Nights</label><input id="nights" type="number" min="1" max="7" value="3" required></div>
+      </div>
+      <div class="box">
+        <h3>&#128101; Travellers</h3>
+        <input id="travellers" type="number" min="1" max="6" value="2" required aria-label="Number of travellers">
+        <div class="chips" id="who">
+          <button type="button" class="chip" data-v="1">Solo</button>
+          <button type="button" class="chip" data-v="2">Couple</button>
+          <button type="button" class="chip" data-v="4">Friends</button>
+          <button type="button" class="chip" data-v="5">Family</button>
         </div>
       </div>
-      <p class="hint">With a budget of Rs 5,000 a good agent says no and does not make up a plan.</p>
-    </div>
-  </section>
+      <div class="box">
+        <h3>&#128176; Budget (Rs)</h3>
+        <input id="budget" type="number" min="1000" max="500000" step="500" value="20000" required aria-label="Budget in rupees">
+        <input id="budgetRange" type="range" min="2000" max="100000" step="500" value="20000" aria-label="Budget slider">
+        <div class="scale"><span>Rs 2k</span><span>Rs 50k</span><span>Rs 1 lakh</span></div>
+      </div>
+      <div id="codebox" class="box hidden"><label for="code">Access code</label><input id="code" type="password" autocomplete="off"></div>
+      <div class="actions">
+        <button id="reset" class="btn ghost" type="button">Reset</button>
+        <button id="go" class="btn primary" type="submit">Plan my trip</button>
+      </div>
+    </form>
+  </aside>
 
-  <section>
+  <!-- ===== centre: the planner ===== -->
+  <main class="planner panel">
+    <div class="top">
+      <div><h1>New trip</h1><div class="where" id="where">&#128205; Delhi &rarr; Jaipur</div></div>
+      <span id="badge" class="badge">Model: loading ...</span>
+    </div>
+
+    <section class="hero">
+      <span class="eyebrow"><i>&#9650;</i>Your AI travel planner</span>
+      <h2 id="headline">3 nights in Jaipur, <span>thoughtfully planned.</span></h2>
+      <p>Tell me where and how much. I search transport and hotels, check every price in code, and book only when you say yes.</p>
+      <div class="try"><small>Try</small>
+        <button type="button" data-o="Delhi" data-d="Jaipur" data-n="3" data-t="2" data-b="20000">Delhi &rarr; Jaipur, Rs 20,000 <b>&rarr;</b></button>
+        <button type="button" data-o="Pune" data-d="Goa" data-n="3" data-t="2" data-b="40000">Pune &rarr; Goa, Rs 40,000 <b>&rarr;</b></button>
+        <button type="button" data-o="Delhi" data-d="Jaipur" data-n="3" data-t="2" data-b="5000">A budget too small <b>&rarr;</b></button>
+      </div>
+      <ol class="phases" id="phases">
+        <li data-p="plan"><i>1</i>Plan</li>
+        <li data-p="search"><i>2</i>Search</li>
+        <li data-p="check"><i>3</i>Check</li>
+        <li data-p="approve"><i>4</i>Approve</li>
+      </ol>
+    </section>
+
     <div id="note" class="note hidden"></div>
-    <div class="card">
-      <h2><span class="ic">&#9881;</span>What the agent did: think, act, observe, stop</h2>
+
+    <div id="empty">
+      <div class="section-title">Pick a destination <small>10 cities &middot; 15 to 22 Dec 2026</small></div>
+      <div class="places" id="places"></div>
+    </div>
+
+    <div id="trace" class="card hidden">
+      <h3>What the agent did: think, act, observe, stop</h3>
       <p id="request" class="request hidden"></p>
-      <div id="empty" class="empty"><span class="big">&#129517;</span>Fill in the trip and press <b>Plan my trip</b>.<br>Each step of the agent appears here.</div>
       <div id="error" class="error hidden"></div>
       <ol id="steps" class="steps"></ol>
       <div id="stats" class="stats"></div>
     </div>
 
     <div id="result" class="card hidden">
-      <h2><span class="ic">&#10003;</span>The answer, checked by code</h2>
+      <h3>The answer, checked by code</h3>
       <div id="summary" class="summary hidden"></div>
       <p id="answer" class="answer"></p>
       <ul id="checks" class="checks"></ul>
       <div id="gate" class="gate hidden">
         <b>Approval gate.</b> The agent cannot book. Only this app's code can, and only after a person says yes.
         <div class="btns">
-          <button id="noapprove" class="ghost" type="button">Try to book without approval</button>
-          <button id="approve" class="approve" type="button">Approve and book</button>
+          <button id="noapprove" class="btn ghost" type="button">Try to book without approval</button>
+          <button id="approve" class="btn approve" type="button">Approve and book</button>
         </div>
         <ul id="gatelog" class="gatelog"></ul>
       </div>
       <p id="nobook" class="hint hidden"></p>
     </div>
-  </section>
-</main>
-<footer>YatraMitra is fictional. All flights, trains, hotels and prices are synthetic and nothing is really booked. Built in the AI Agents Fundamentals class. Deployed by <b>Brahmanand Mathpati</b>.</footer>
+  </main>
+
+  <!-- ===== right: the destination ===== -->
+  <aside class="dest" aria-label="Destination">
+    <img id="photo" class="photo" src="/static/img/jaipur.jpg" alt="">
+    <div class="glass top">
+      <div class="k">Destination</div>
+      <div class="city" id="destName">Jaipur</div>
+      <div class="tagline" id="destLine"></div>
+    </div>
+    <div id="wx" class="glass wx hidden"><b id="wxTemp"></b><div><div class="k">Weather on arrival</div><div id="wxRain" class="tagline"></div></div></div>
+    <div class="credit" id="credit"></div>
+  </aside>
+</div>
+
+<footer>
+  YatraMitra is fictional. All flights, trains, hotels and prices are synthetic and nothing is really booked. Built in the AI Agents Fundamentals class. Deployed by <b>Brahmanand Mathpati</b>.
+  <details><summary>Photo credits (Wikimedia Commons)</summary><ul id="credits"></ul></details>
+</footer>
 
 <script>
 const $ = id => document.getElementById(id);
 const rs = n => "Rs " + Number(n).toLocaleString("en-IN");
 let planId = null;
+
+// Real photos, freely licensed on Wikimedia Commons. Each one is credited on the page.
+const PLACES = {
+  Bengaluru: {line: "Garden city with a startup buzz"},
+  Chennai:   {line: "Temples, music and the Marina"},
+  Delhi:     {line: "Monuments, markets and street food"},
+  Goa:       {line: "Beaches, churches and slow sunsets"},
+  Hyderabad: {line: "Charminar, biryani and pearls"},
+  Jaipur:    {line: "The Pink City of palaces and bazaars"},
+  Kochi:     {line: "Fishing nets, spices and backwaters"},
+  Kolkata:   {line: "Bridges, trams and the City of Joy"},
+  Mumbai:    {line: "The sea-facing city that never sleeps"},
+  Pune:      {line: "Forts, hills and a student buzz"},
+};
+const CREDITS = {
+   "Bengaluru": {
+    "title": "BANGALORE PALACE",
+    "artist": "Basavaraj M",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BANGALORE_PALACE.jpg"
+   },
+   "Chennai": {
+    "title": "Marina Beach in Chennai",
+    "artist": "Dey.sandip",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Marina_Beach_in_Chennai.jpg"
+   },
+   "Delhi": {
+    "title": "India Gate, New Delhi",
+    "artist": "Yann",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:India_Gate,_New_Delhi.jpg"
+   },
+   "Goa": {
+    "title": "Palolem Beach Butterfly Island",
+    "artist": "Moshikiran",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Palolem_Beach_Butterfly_Island.jpg"
+   },
+   "Hyderabad": {
+    "title": "Golconda Fort 005",
+    "artist": "Bernard Gagnon",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Golconda_Fort_005.jpg"
+   },
+   "Jaipur": {
+    "title": "Wind Palace-Jaipur-India0002",
+    "artist": "Diego Delso",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Wind_Palace-Jaipur-India0002.JPG"
+   },
+   "Kochi": {
+    "title": "Fort Kochi - Fisher - 1",
+    "artist": "Ingo Mehling",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fort_Kochi_-_Fisher_-_1.jpg"
+   },
+   "Kolkata": {
+    "title": "Victoria Memorial, Kolkata - West facade 01",
+    "artist": "Bernard Gagnon",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Victoria_Memorial,_Kolkata_-_West_facade_01.jpg"
+   },
+   "Mumbai": {
+    "title": "Gateway Of India",
+    "artist": "Joe Ravi",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gateway_Of_India.jpg"
+   },
+   "Pune": {
+    "title": "Sinhagad Fort (47642)",
+    "artist": "Suraj Digrase",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Sinhagad_Fort_(47642).jpg"
+   }
+  };
+const img = (city, size) => "/static/img/" + city.toLowerCase() + (size === "s" ? "-s" : "") + ".jpg";
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 function headers() { const h = {"Content-Type": "application/json"}; if ($("code").value) h["X-Access-Code"] = $("code").value; return h; }
@@ -213,6 +410,35 @@ async function call(path, body) {
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The request was not accepted (" + r.status + "). Check the form values.");
   return data;
+}
+
+/* ---------- destination panel, headline and pickers ---------- */
+function creditLine(city) {
+  const c = CREDITS[city]; const box = $("credit"); box.replaceChildren();
+  if (!c) return;
+  const a = el("a", "", c.title); a.href = c.page; a.target = "_blank"; a.rel = "noopener";
+  box.append("Photo: ", a, " by " + c.artist + ", " + c.license + ", via Wikimedia Commons");
+}
+function showDestination() {
+  const city = $("destination").value, p = PLACES[city] || {line: ""};
+  if ($("destName").textContent !== city) {
+    const ph = $("photo"); ph.classList.add("fade");
+    setTimeout(() => { ph.src = img(city); ph.alt = "Photo of " + city; ph.onload = () => ph.classList.remove("fade"); ph.onerror = () => ph.classList.remove("fade"); }, 180);
+  }
+  $("destName").textContent = city; $("destLine").textContent = p.line; creditLine(city);
+  $("where").textContent = "\u{1F4CD} " + $("origin").value + " \u2192 " + city;
+  const n = +$("nights").value || 1;
+  $("headline").firstChild.textContent = n + (n === 1 ? " night" : " nights") + " in " + city + ", ";
+  for (const b of document.querySelectorAll(".place")) b.classList.toggle("on", b.dataset.city === city);
+  $("wx").classList.add("hidden");
+}
+function syncWho() { for (const c of document.querySelectorAll("#who .chip")) c.classList.toggle("on", c.dataset.v === String(+$("travellers").value)); }
+function setPhase(active, done, stopped) {
+  const order = ["plan", "search", "check", "approve"];
+  for (const li of $("phases").children) {
+    const i = order.indexOf(li.dataset.p);
+    li.className = stopped === li.dataset.p ? "stop" : i < order.indexOf(active) || done === "all" ? "done" : li.dataset.p === active ? "active" : "";
+  }
 }
 
 async function start() {
@@ -225,8 +451,22 @@ async function start() {
   for (const id of ["origin", "destination"]) for (const c of info.cities) $(id).append(new Option(c, c));
   for (const d of info.dates) $("date").append(new Option(d, d));
   $("origin").value = "Delhi"; $("destination").value = "Jaipur"; $("date").value = info.dates[2];
+  for (const c of info.cities) {
+    const b = el("button", "place"); b.type = "button"; b.dataset.city = c; b.setAttribute("aria-label", "Go to " + c);
+    const im = el("img"); im.src = img(c, "s"); im.alt = ""; im.loading = "lazy";
+    b.append(im, el("span", "", c)); b.addEventListener("click", () => { $("destination").value = c; if ($("origin").value === c) $("origin").value = c === "Delhi" ? "Mumbai" : "Delhi"; showDestination(); });
+    $("places").append(b);
+  }
+  const ul = $("credits");
+  for (const [city, c] of Object.entries(CREDITS)) {
+    const li = el("li"); const a = el("a", "", c.title); a.href = c.page; a.target = "_blank"; a.rel = "noopener";
+    const la = el("a", "", c.license); la.href = c.license_url || c.page; la.target = "_blank"; la.rel = "noopener";
+    li.append(city + ": ", a, " by " + c.artist + ", ", la); ul.append(li);
+  }
+  showDestination(); syncWho(); setPhase("plan");
 }
 
+/* ---------- the agent's steps ---------- */
 function line(tag, node, cls) { const d = el("div", "line" + (cls ? " " + cls : "")); d.append(el("span", "tag t-" + tag, tag), node); return d; }
 function obsText(o) {
   if (o && typeof o === "object" && "rows" in o) return o.rows + " result" + (o.rows === 1 ? "" : "s") + (o.rows ? ", for example " + JSON.stringify(o.first[0]) : " (nothing available)");
@@ -241,19 +481,24 @@ function stepItem(s) {
   } else li.append(line("stop", el("span", "", "The agent hands in its final answer.")));
   return li;
 }
+function showWeather(steps) {
+  const w = steps.find(s => s.tool === "get_weather" && s.ok && s.observation && typeof s.observation === "object");
+  if (!w || w.observation.high_c == null) return;
+  $("wxTemp").textContent = w.observation.high_c + "\u00B0C";
+  $("wxRain").textContent = (w.observation.rain_prob_pct ?? "?") + "% chance of rain";
+  $("wx").classList.remove("hidden");
+}
 
 function tile(k, v, s, cls) { const t = el("div", "tile" + (cls ? " " + cls : "")); t.append(el("div", "k", k), el("div", "v", v)); if (s) t.append(el("div", "s", s)); return t; }
-function showSummary(f, travellers, nights) {
+function showSummary(f) {
   const box = $("summary"); box.replaceChildren(); box.classList.add("hidden");
   if (!f || !f.transport || !f.hotel) return;
   const t = f.transport, h = f.hotel;
-  const mode = t.mode === "train" ? "\u{1F686} Train" : "\u2708\uFE0F Flight";
-  const who = t.airline || t.name || "";
-  box.append(tile(mode, (who ? who + " " : "") + t.id, rs(t.price_pp) + " per person" + (t.depart ? " \u00B7 departs " + t.depart : "")));
+  box.append(tile(t.mode === "train" ? "\u{1F686} Train" : "\u2708\uFE0F Flight", ((t.airline || t.name || "") + " " + t.id).trim(), rs(t.price_pp) + " per person" + (t.depart ? " \u00B7 departs " + t.depart : "")));
   box.append(tile("\u{1F3E8} Hotel", h.name, rs(h.price_per_night) + " per night" + (h.rating ? " \u00B7 rated " + h.rating : "")));
   if (f.total != null && f.budget) {
     const over = f.total > f.budget, pct = Math.min(100, Math.round(f.total / f.budget * 100));
-    const b = tile("Total vs budget", rs(f.total) + " of " + rs(f.budget), over ? "Rs " + Number(f.total - f.budget).toLocaleString("en-IN") + " over budget" : rs(f.budget - f.total) + " to spare", "budget");
+    const b = tile("Total vs budget", rs(f.total) + " of " + rs(f.budget), over ? rs(f.total - f.budget) + " over budget" : rs(f.budget - f.total) + " to spare", "budget");
     const bar = el("div", "bar" + (over ? " over" : "")); const fill = el("i"); bar.append(fill); b.insertBefore(bar, b.querySelector(".s"));
     box.append(b); requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = pct + "%"; }));
   }
@@ -263,21 +508,23 @@ function showSummary(f, travellers, nights) {
 $("form").addEventListener("submit", async ev => {
   ev.preventDefault();
   const go = $("go");
-  go.disabled = true; go.innerHTML = '<span class="spin"></span>The agent is working ...';
+  go.disabled = true; go.innerHTML = '<span class="spin"></span>Planning ...';
   for (const id of ["steps", "stats", "checks", "gatelog"]) $(id).replaceChildren();
   for (const id of ["error", "result", "gate", "nobook", "request", "summary"]) $(id).classList.add("hidden");
-  $("empty").classList.add("hidden"); $("approve").textContent = "Approve and book";
+  $("empty").classList.add("hidden"); $("trace").classList.remove("hidden"); $("approve").textContent = "Approve and book";
+  setPhase("search"); $("status").textContent = "The agent is planning ...";
   try {
     const p = await call("/api/plan", {origin: $("origin").value, destination: $("destination").value, date: $("date").value,
                                        nights: +$("nights").value, travellers: +$("travellers").value, budget: +$("budget").value});
     planId = p.plan_id;
     $("request").textContent = "Sent to the agent: \u201C" + p.request + "\u201D"; $("request").classList.remove("hidden");
     const items = p.steps.map(stepItem); $("steps").append(...items);
+    $("trace").scrollIntoView({behavior: "smooth", block: "start"});
     for (const li of items) { await new Promise(r => setTimeout(r, 380)); li.classList.add("show"); }
     for (const [k, v] of [["model calls", p.model_calls], ["tool calls", p.tool_calls], ["tool errors", p.tool_errors], ["characters sent at each step", p.chars_sent.join(", ")]]) {
       const s = el("span", "stat"); s.append(k + ": ", el("b", "", String(v))); $("stats").append(s);
     }
-    showSummary(p.final);
+    showWeather(p.steps); showSummary(p.final);
     $("answer").textContent = p.final.text;
     if (p.checks) {
       const c = p.checks;
@@ -286,12 +533,12 @@ $("form").addEventListener("submit", async ev => {
                                    [c.within_budget, "Within the budget", "Over the budget"]])
         $("checks").append(el("li", ok ? "yes" : "no", (ok ? "\u2713 " : "\u2717 ") + (ok ? yes : no)));
     }
-    if (p.bookable) $("gate").classList.remove("hidden");
+    if (p.bookable) { $("gate").classList.remove("hidden"); setPhase("approve"); $("status").textContent = "Plan ready: " + (p.final.total != null ? rs(p.final.total) : "checked") + ", waiting for your approval"; }
     else { $("nobook").textContent = p.checks ? "NOT BOOKED: the plan did not pass every check, so there is nothing to approve."
-                                              : "No plan was made, so there is nothing to check or book."; $("nobook").classList.remove("hidden"); }
+                                              : "No plan was made, so there is nothing to check or book."; $("nobook").classList.remove("hidden");
+           setPhase("approve", null, "approve"); $("status").textContent = "No bookable plan for this budget"; }
     $("result").classList.remove("hidden");
-    $("result").scrollIntoView({behavior: "smooth", block: "nearest"});
-  } catch (e) { $("error").textContent = e.message; $("error").classList.remove("hidden"); }
+  } catch (e) { $("error").textContent = e.message; $("error").classList.remove("hidden"); setPhase("search", null, "search"); $("status").textContent = "Something went wrong"; }
   go.disabled = false; go.textContent = "Plan my trip";
 });
 
@@ -302,17 +549,28 @@ async function book(approve) {
     if (!b.booked) { text = "Refused by the tool layer: " + b.message + ". Bookings on record: " + b.bookings_on_record + "."; cls = "no"; }
     else if (b.duplicate_request) { text = "Same request again (same idempotency key): still booking " + b.booking_id + ". Bookings on record: " + b.bookings_on_record + ", not " + b.approved_clicks + "."; cls = ""; }
     else { text = "Booked: " + b.booking_id + ", " + b.hotel + ", " + b.nights + " nights, " + rs(b.total_rs) + ". Bookings on record: " + b.bookings_on_record + "."; cls = "yes";
-           $("approve").textContent = "Click approve again (a double click)"; }
+           $("approve").textContent = "Click approve again (a double click)"; setPhase("approve", "all"); $("status").textContent = "Booked: " + b.booking_id + " (pretend)"; }
     $("gatelog").append(el("li", cls, text));
   } catch (e) { $("gatelog").append(el("li", "no", e.message)); }
 }
 $("approve").addEventListener("click", () => book(true));
 $("noapprove").addEventListener("click", () => book(false));
 
-$("swap").addEventListener("click", () => { const a = $("origin").value; $("origin").value = $("destination").value; $("destination").value = a; });
-for (const b of document.querySelectorAll(".ex button")) b.addEventListener("click", () => {
-  const d = b.dataset; $("origin").value = d.o; $("destination").value = d.d; $("nights").value = d.n; $("travellers").value = d.t; $("budget").value = d.b;
-  $("form").requestSubmit();
+/* ---------- small helpers on the form ---------- */
+$("swap").addEventListener("click", () => { const a = $("origin").value; $("origin").value = $("destination").value; $("destination").value = a; showDestination(); });
+for (const id of ["destination", "origin", "nights"]) for (const ev of ["input", "change"]) $(id).addEventListener(ev, showDestination);
+$("travellers").addEventListener("input", syncWho);
+for (const c of document.querySelectorAll("#who .chip")) c.addEventListener("click", () => { $("travellers").value = c.dataset.v; syncWho(); });
+$("budgetRange").addEventListener("input", () => { $("budget").value = $("budgetRange").value; });
+$("budget").addEventListener("input", () => { $("budgetRange").value = $("budget").value; });
+$("reset").addEventListener("click", () => {
+  $("origin").value = "Delhi"; $("destination").value = "Jaipur"; $("date").selectedIndex = 2; $("nights").value = 3; $("travellers").value = 2;
+  $("budget").value = $("budgetRange").value = 20000; syncWho(); showDestination(); setPhase("plan");
+  for (const id of ["trace", "result"]) $(id).classList.add("hidden"); $("empty").classList.remove("hidden"); $("status").textContent = "Nothing planned yet";
+});
+for (const b of document.querySelectorAll(".try button")) b.addEventListener("click", () => {
+  const d = b.dataset; $("origin").value = d.o; $("destination").value = d.d; $("nights").value = d.n; $("travellers").value = d.t;
+  $("budget").value = $("budgetRange").value = d.b; syncWho(); showDestination(); $("form").requestSubmit();
 });
 start();
 </script>
