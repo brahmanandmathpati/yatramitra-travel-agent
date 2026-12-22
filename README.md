@@ -4,7 +4,7 @@
 
 **An AI agent that plans your trip within a budget, shows every step it takes,<br>checks its own answer in code, and books only after a human says yes.**
 
-[![Live demo](https://img.shields.io/badge/▶_Live_demo-Render-46E3B7?style=for-the-badge)](https://yatramitra-travel-agent-1.onrender.com/)
+[![Live demo](https://img.shields.io/badge/▶_Live_demo-Render-46E3B7?style=for-the-badge)](https://yatramitra-travel-agent.onrender.com/)
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
@@ -14,7 +14,7 @@
 ![Render](https://img.shields.io/badge/Deployed_on-Render-46E3B7?logo=render&logoColor=black)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-[**Try it live**](https://yatramitra-travel-agent-1.onrender.com/) · [How it works](#-how-it-works) · [Run locally](#-run-it-locally) · [API](#-api) · [Deploy](#-deploy-on-render)
+[**Try it live**](https://yatramitra-travel-agent.onrender.com/) · [How it works](#-how-it-works) · [Run locally](#-run-it-locally) · [API](#-api) · [Deploy](#-deploy-on-render)
 
 <br>
 
@@ -39,7 +39,7 @@ Most AI demos show a model that *sounds* right. This one shows how to build an a
 
 ## 🎬 Try it in 30 seconds
 
-Open the **[live demo](https://yatramitra-travel-agent-1.onrender.com/)** and:
+Open the **[live demo](https://yatramitra-travel-agent.onrender.com/)** and:
 
 1. Press **Plan my trip** (Delhi → Jaipur, 3 nights, 2 travellers, Rs 20,000). Watch the agent think, act, observe and stop, then see three green checks.
 2. Press **Try to book without approval**. The tool layer refuses.
@@ -122,7 +122,7 @@ Settings are environment variables: a `.env` file locally (copy `.env.example`),
 When `ACCESS_CODE` is set, send it in the `X-Access-Code` header.
 
 ```bash
-curl -X POST https://yatramitra-travel-agent-1.onrender.com/api/plan \
+curl -X POST https://yatramitra-travel-agent.onrender.com/api/plan \
   -H "Content-Type: application/json" \
   -d '{"origin":"Delhi","destination":"Jaipur","date":"2026-12-17","nights":3,"travellers":2,"budget":20000}'
 ```
@@ -132,7 +132,7 @@ Flight F00132 (Rs 2,850 per person) and Palm Retreat (Rs 4,700 per night): Rs 19
 ```
 
 ```bash
-curl -X POST https://yatramitra-travel-agent-1.onrender.com/api/book \
+curl -X POST https://yatramitra-travel-agent.onrender.com/api/book \
   -H "Content-Type: application/json" \
   -d '{"plan_id":"<plan_id from the plan response>","approve":true}'
 ```
@@ -188,7 +188,7 @@ requirements.txt     Python dependencies
 
 | Item | Value |
 |---|---|
-| Web address | https://yatramitra-travel-agent-1.onrender.com/ |
+| Web address | https://yatramitra-travel-agent.onrender.com/ |
 | Model | Scripted stand-in (not a real LLM) |
 | Access code | Not set yet |
 
