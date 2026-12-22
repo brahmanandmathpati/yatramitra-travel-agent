@@ -4,84 +4,150 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YatraMitra travel agent (fictional)</title>
+<meta name="description" content="An AI agent that plans a trip within a budget, shows every step, checks its own answer in code and books only after you approve.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231F3A5F'/%3E%3Cpath d='M12 36l40-18-12 30-10-9-8 8-2-12z' fill='%23F2A900'/%3E%3C/svg%3E">
 <style>
-  :root { --navy:#1F3A5F; --navy2:#16293f; --amber:#F2A900; --amber-t:#FFF4D6; --ink:#1c2733; --mute:#5f6b7a; --line:#dfe5ec;
-          --bg:#f4f6f9; --ok:#1e7d46; --ok-t:#e3f3e8; --bad:#b3261e; --bad-t:#fbe6e4; --card:#fff; }
+  :root { --navy:#1F3A5F; --navy2:#122338; --indigo:#3a4fa3; --amber:#F2A900; --amber-t:#FFF4D6; --ink:#1c2733; --mute:#5f6b7a; --line:#e1e7ef;
+          --bg:#f3f5fa; --ok:#1e7d46; --ok-t:#e3f3e8; --bad:#b3261e; --bad-t:#fbe6e4; --card:#fff; --teal:#0e7c86; --teal-t:#e0f3f4;
+          --ind-t:#e8ebf8; --radius:16px; }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); background:var(--bg); }
-  header { background:linear-gradient(120deg,var(--navy2),var(--navy)); color:#fff; padding:22px 24px 26px; border-bottom:4px solid var(--amber); }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink);
+         background:radial-gradient(1200px 500px at 50% -120px,#dfe6f5,transparent 70%),var(--bg); }
+
+  /* ---------- hero ---------- */
+  header { position:relative; overflow:hidden; color:#fff; padding:34px 24px 40px;
+           background:radial-gradient(600px 260px at 85% -40px,#3a4fa355,transparent 70%),linear-gradient(120deg,var(--navy2),var(--navy)); border-bottom:4px solid var(--amber); }
+  header::after { content:""; position:absolute; right:-60px; bottom:-90px; width:300px; height:300px; border-radius:50%; border:2px dashed #ffffff22; }
   header .wrap, main { max-width:1120px; margin:0 auto; }
-  h1 { margin:0; font-size:24px; letter-spacing:.2px; }
-  header p { margin:4px 0 0; color:#c9d5e3; font-size:14px; }
-  .badge { display:inline-block; margin-top:12px; padding:4px 12px; border-radius:999px; font-size:13px; font-weight:600; background:#ffffff1f; border:1px solid #ffffff40; }
+  .brand { display:flex; align-items:center; gap:14px; }
+  .logo { width:50px; height:50px; border-radius:14px; background:#ffffff14; border:1px solid #ffffff2e; display:grid; place-items:center; flex:none; }
+  .logo svg { width:28px; height:28px; }
+  h1 { margin:0; font-size:28px; letter-spacing:.2px; line-height:1.15; }
+  header p.sub { margin:10px 0 0; color:#cbd7e6; font-size:15px; max-width:660px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; align-items:center; }
+  .pill { display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:999px; font-size:12.5px; font-weight:600; background:#ffffff17; border:1px solid #ffffff30; }
+  .badge { background:#ffffff24; }
+  .badge::before { content:""; width:8px; height:8px; border-radius:50%; background:#7ee0a3; box-shadow:0 0 0 0 #7ee0a3aa; animation:pulse 2s infinite; }
   .badge.real { background:var(--amber); color:#2b2100; border-color:var(--amber); }
-  main { padding:22px 24px 40px; display:grid; grid-template-columns:340px 1fr; gap:22px; align-items:start; }
-  @media (max-width:860px) { main { grid-template-columns:1fr; } }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; box-shadow:0 1px 2px #1f3a5f0d, 0 6px 18px #1f3a5f0a; }
-  .card + .card { margin-top:18px; }
-  h2 { margin:0 0 12px; font-size:16px; color:var(--navy); }
-  label { display:block; font-size:12.5px; font-weight:600; color:var(--mute); margin:10px 0 4px; }
-  select, input { width:100%; padding:9px 10px; font:inherit; border:1px solid #c9d2dc; border-radius:9px; background:#fff; color:var(--ink); }
-  select:focus, input:focus, button:focus-visible { outline:3px solid #f2a90066; outline-offset:1px; }
+  .badge.real::before { background:#2b2100; box-shadow:none; animation:none; }
+  @keyframes pulse { 70% { box-shadow:0 0 0 7px #7ee0a300; } 100% { box-shadow:0 0 0 0 #7ee0a300; } }
+
+  /* ---------- layout ---------- */
+  main { padding:26px 24px 40px; display:grid; grid-template-columns:350px 1fr; gap:24px; align-items:start; }
+  main > section:first-child { position:sticky; top:18px; }
+  @media (max-width:880px) { main { grid-template-columns:1fr; } main > section:first-child { position:static; } h1 { font-size:24px; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px; box-shadow:0 1px 2px #1f3a5f0d, 0 10px 28px #1f3a5f0d; }
+  .card + .card { margin-top:20px; }
+  h2 { margin:0 0 14px; font-size:16px; color:var(--navy); display:flex; align-items:center; gap:9px; }
+  h2 .ic { width:26px; height:26px; border-radius:8px; background:var(--ind-t); color:var(--indigo); display:grid; place-items:center; font-size:14px; flex:none; }
+
+  /* ---------- form ---------- */
+  label { display:block; font-size:12px; font-weight:700; letter-spacing:.3px; text-transform:uppercase; color:var(--mute); margin:12px 0 5px; }
+  select, input { width:100%; padding:10px 12px; font:inherit; border:1px solid #cdd6e1; border-radius:10px; background:#fff; color:var(--ink); transition:border-color .15s, box-shadow .15s; }
+  select:hover, input:hover { border-color:#aab6c5; }
+  select:focus, input:focus { outline:none; border-color:var(--indigo); box-shadow:0 0 0 4px #3a4fa326; }
+  button:focus-visible { outline:3px solid #f2a90088; outline-offset:2px; }
   .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  button { font:inherit; font-weight:650; border:0; border-radius:10px; padding:11px 16px; cursor:pointer; }
-  button.primary { width:100%; margin-top:16px; background:var(--navy); color:#fff; }
-  button.primary:hover { background:var(--navy2); }
+  .route { display:grid; grid-template-columns:1fr auto 1fr; gap:8px; align-items:end; }
+  .route label { margin-top:12px; }
+  button { font:inherit; font-weight:650; border:0; border-radius:11px; padding:11px 16px; cursor:pointer; transition:transform .12s, box-shadow .15s, background .15s; }
+  button:active:not(:disabled) { transform:translateY(1px); }
+  button.swap { width:38px; height:40px; padding:0; background:var(--ind-t); color:var(--indigo); font-size:17px; }
+  button.swap:hover { background:#d9def3; }
+  button.primary { width:100%; margin-top:18px; padding:13px 16px; font-size:15.5px; background:linear-gradient(120deg,var(--indigo),var(--navy)); color:#fff; box-shadow:0 8px 18px #1f3a5f33; }
+  button.primary:hover:not(:disabled) { box-shadow:0 10px 22px #1f3a5f55; transform:translateY(-1px); }
   button.approve { background:var(--ok); color:#fff; }
+  button.approve:hover { background:#18683a; }
   button.ghost { background:#fff; color:var(--navy); border:1px solid #c9d2dc; }
-  button:disabled { opacity:.55; cursor:wait; }
-  .hint { font-size:12.5px; color:var(--mute); margin-top:10px; }
-  .note { background:var(--amber-t); border-left:4px solid var(--amber); padding:9px 12px; border-radius:8px; font-size:13.5px; margin-bottom:14px; }
-  .error { background:var(--bad-t); border-left:4px solid var(--bad); padding:9px 12px; border-radius:8px; font-size:13.5px; }
-  .request { font-size:13.5px; color:var(--mute); margin:-4px 0 14px; font-style:italic; }
-  .empty { color:var(--mute); text-align:center; padding:34px 10px; }
+  button.ghost:hover { background:#f3f6fa; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .hint { font-size:12.5px; color:var(--mute); margin:12px 0 0; }
+  .try { margin-top:16px; padding-top:14px; border-top:1px dashed var(--line); }
+  .try b { font-size:12px; letter-spacing:.3px; text-transform:uppercase; color:var(--mute); }
+  .ex { display:flex; flex-wrap:wrap; gap:8px; margin-top:9px; }
+  .ex button { padding:6px 12px; font-size:12.5px; font-weight:600; border-radius:999px; background:#fff; color:var(--navy); border:1px solid #cdd6e1; }
+  .ex button:hover { background:var(--ind-t); border-color:var(--indigo); }
+  .note { background:var(--amber-t); border-left:4px solid var(--amber); padding:10px 14px; border-radius:10px; font-size:13.5px; margin-bottom:16px; }
+  .error { background:var(--bad-t); border-left:4px solid var(--bad); padding:10px 14px; border-radius:10px; font-size:13.5px; }
+
+  /* ---------- steps ---------- */
+  .request { font-size:13.5px; color:var(--mute); margin:-4px 0 16px; font-style:italic; background:#f6f8fc; border-radius:10px; padding:9px 12px; }
+  .empty { color:var(--mute); text-align:center; padding:40px 12px 36px; }
+  .empty .big { font-size:34px; display:block; margin-bottom:6px; }
   ol.steps { list-style:none; margin:0; padding:0; }
-  ol.steps li { position:relative; padding:0 0 16px 40px; opacity:0; transform:translateY(6px); transition:opacity .35s, transform .35s; }
+  ol.steps li { position:relative; padding:0 0 18px 44px; opacity:0; transform:translateY(8px); transition:opacity .4s, transform .4s; }
   ol.steps li.show { opacity:1; transform:none; }
-  ol.steps li::before { content:attr(data-n); position:absolute; left:0; top:0; width:26px; height:26px; border-radius:50%; background:var(--navy); color:#fff;
-                        font-size:12.5px; font-weight:700; display:grid; place-items:center; }
-  ol.steps li::after { content:""; position:absolute; left:12px; top:28px; bottom:2px; width:2px; background:var(--line); }
+  ol.steps li::before { content:attr(data-n); position:absolute; left:0; top:0; width:28px; height:28px; border-radius:50%; background:var(--navy); color:#fff;
+                        font-size:13px; font-weight:700; display:grid; place-items:center; box-shadow:0 0 0 4px #fff; z-index:1; }
+  ol.steps li::after { content:""; position:absolute; left:13px; top:30px; bottom:0; width:2px; background:var(--line); }
   ol.steps li:last-child::after { display:none; }
   ol.steps li.final::before { background:var(--amber); color:#2b2100; }
   ol.steps li.err::before { background:var(--bad); }
-  .tag { display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--mute); width:62px; }
-  .line { font-size:14px; margin:1px 0; }
-  code { font:12.5px/1.45 ui-monospace,Consolas,Menlo,monospace; background:#eef1f5; padding:1px 6px; border-radius:6px; word-break:break-word; }
+  .tag { display:inline-block; vertical-align:1px; margin-right:9px; min-width:62px; text-align:center; padding:1px 8px; border-radius:6px; font-size:10.5px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; }
+  .t-think { background:var(--ind-t); color:var(--indigo); } .t-act { background:var(--amber-t); color:#8a5d00; } .t-observe { background:var(--teal-t); color:var(--teal); }
+  .t-error { background:var(--bad-t); color:var(--bad); } .t-stop { background:var(--ok-t); color:var(--ok); }
+  .line { font-size:14px; margin:3px 0; }
+  code { font:12.5px/1.5 ui-monospace,Consolas,Menlo,monospace; background:#eef1f6; padding:2px 7px; border-radius:6px; word-break:break-word; }
   .obs.bad code { background:var(--bad-t); color:var(--bad); }
   .stats { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 0; }
-  .stat { background:#eef1f5; border-radius:8px; padding:5px 10px; font-size:12.5px; color:var(--mute); }
+  .stat { background:#f0f3f8; border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:12.5px; color:var(--mute); }
   .stat b { color:var(--ink); }
-  .answer { font-size:16px; font-weight:600; margin:0 0 12px; }
-  .checks { display:grid; gap:6px; margin:0 0 14px; padding:0; list-style:none; }
-  .checks li { padding:7px 11px; border-radius:8px; font-size:14px; }
+
+  /* ---------- result ---------- */
+  #result { animation:rise .45s ease both; }
+  @keyframes rise { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+  .summary { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 0 14px; }
+  @media (max-width:560px) { .summary { grid-template-columns:1fr; } }
+  .tile { border:1px solid var(--line); border-radius:14px; padding:13px 15px; background:linear-gradient(180deg,#fff,#f8f9fd); }
+  .tile .k { font-size:11px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:var(--mute); }
+  .tile .v { font-size:16.5px; font-weight:700; color:var(--navy); margin-top:2px; }
+  .tile .s { font-size:13px; color:var(--mute); }
+  .budget { grid-column:1 / -1; }
+  .bar { height:10px; border-radius:999px; background:#e8ecf3; overflow:hidden; margin:9px 0 5px; }
+  .bar i { display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,#2fa563,var(--ok)); transition:width .9s cubic-bezier(.2,.8,.2,1); }
+  .bar.over i { background:linear-gradient(90deg,#e0675f,var(--bad)); }
+  .answer { font-size:15.5px; font-weight:600; margin:0 0 12px; }
+  .checks { display:grid; gap:7px; margin:0 0 16px; padding:0; list-style:none; }
+  .checks li { padding:8px 12px; border-radius:10px; font-size:14px; }
   .checks li.yes { background:var(--ok-t); color:var(--ok); }
   .checks li.no { background:var(--bad-t); color:var(--bad); }
-  .gate { border-top:1px dashed var(--line); padding-top:14px; }
-  .gate .btns { display:flex; flex-wrap:wrap; gap:10px; margin:10px 0; }
+  .gate { border-top:1px dashed var(--line); padding-top:16px; }
+  .gate .btns { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0 4px; }
   .gatelog { font-size:13.5px; margin:6px 0 0; padding:0; list-style:none; }
-  .gatelog li { padding:6px 10px; border-radius:8px; margin-top:6px; background:#eef1f5; }
+  .gatelog li { padding:8px 12px; border-radius:10px; margin-top:8px; background:#eef1f6; animation:rise .3s ease both; }
   .gatelog li.yes { background:var(--ok-t); color:var(--ok); } .gatelog li.no { background:var(--bad-t); color:var(--bad); }
-  .hidden { display:none; }
-  footer { max-width:1120px; margin:0 auto; padding:0 24px 30px; color:var(--mute); font-size:12.5px; }
+  .hidden { display:none !important; }
+  footer { max-width:1120px; margin:0 auto; padding:0 24px 34px; color:var(--mute); font-size:12.5px; }
+  footer b { color:var(--ink); }
   .spin { display:inline-block; width:15px; height:15px; border:2.5px solid #ffffff66; border-top-color:#fff; border-radius:50%; animation:s .8s linear infinite; vertical-align:-2px; margin-right:8px; }
   @keyframes s { to { transform:rotate(360deg); } }
-  @media (prefers-reduced-motion:reduce) { ol.steps li { transition:none; } .spin { animation:none; } }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } ol.steps li { opacity:1; transform:none; } html { scroll-behavior:auto; } }
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <h1>YatraMitra travel agent</h1>
-  <p>An AI agent that plans a trip within a budget, shows every step, checks its own answer and books only after you approve.</p>
-  <span id="badge" class="badge">Model: loading ...</span>
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M8 36l46-20-14 34-11-10-9 9-2-13z" fill="#F2A900"/></svg></div>
+    <h1>YatraMitra travel agent</h1>
+  </div>
+  <p class="sub">An AI agent that plans a trip within a budget, shows every step, checks its own answer in code and books only after you approve.</p>
+  <div class="chips">
+    <span id="badge" class="pill badge">Model: loading ...</span>
+    <span class="pill">&#128065; Every step visible</span>
+    <span class="pill">&#10003; Answer checked by code</span>
+    <span class="pill">&#128274; Human approval to book</span>
+  </div>
 </div></header>
 
 <main>
   <section>
     <div class="card">
-      <h2>Your trip</h2>
+      <h2><span class="ic">&#9992;</span>Your trip</h2>
       <form id="form">
-        <div class="row">
+        <div class="route">
           <div><label for="origin">From</label><select id="origin"></select></div>
+          <button id="swap" class="swap" type="button" title="Swap cities" aria-label="Swap From and To">&#8644;</button>
           <div><label for="destination">To</label><select id="destination"></select></div>
         </div>
         <label for="date">Travel date</label><select id="date"></select>
@@ -93,23 +159,32 @@
         <div id="codebox" class="hidden"><label for="code">Access code</label><input id="code" type="password" autocomplete="off"></div>
         <button id="go" class="primary" type="submit">Plan my trip</button>
       </form>
-      <p class="hint">Try a budget of Rs 5,000: a good agent says no and does not make up a plan.</p>
+      <div class="try">
+        <b>Try an example</b>
+        <div class="ex">
+          <button type="button" data-o="Delhi" data-d="Jaipur" data-n="3" data-t="2" data-b="20000">Delhi &rarr; Jaipur &middot; Rs 20,000</button>
+          <button type="button" data-o="Pune" data-d="Goa" data-n="3" data-t="2" data-b="40000">Pune &rarr; Goa &middot; Rs 40,000</button>
+          <button type="button" data-o="Delhi" data-d="Jaipur" data-n="3" data-t="2" data-b="5000">Too small a budget &middot; Rs 5,000</button>
+        </div>
+      </div>
+      <p class="hint">With a budget of Rs 5,000 a good agent says no and does not make up a plan.</p>
     </div>
   </section>
 
   <section>
     <div id="note" class="note hidden"></div>
     <div class="card">
-      <h2>What the agent did: think, act, observe, stop</h2>
+      <h2><span class="ic">&#9881;</span>What the agent did: think, act, observe, stop</h2>
       <p id="request" class="request hidden"></p>
-      <div id="empty" class="empty">Fill in the trip and press <b>Plan my trip</b>. Each step of the agent appears here.</div>
+      <div id="empty" class="empty"><span class="big">&#129517;</span>Fill in the trip and press <b>Plan my trip</b>.<br>Each step of the agent appears here.</div>
       <div id="error" class="error hidden"></div>
       <ol id="steps" class="steps"></ol>
       <div id="stats" class="stats"></div>
     </div>
 
     <div id="result" class="card hidden">
-      <h2>The answer, checked by code</h2>
+      <h2><span class="ic">&#10003;</span>The answer, checked by code</h2>
+      <div id="summary" class="summary hidden"></div>
       <p id="answer" class="answer"></p>
       <ul id="checks" class="checks"></ul>
       <div id="gate" class="gate hidden">
@@ -124,7 +199,7 @@
     </div>
   </section>
 </main>
-<footer>YatraMitra is fictional. All flights, trains, hotels and prices are synthetic and nothing is really booked. Built in the AI Agents Fundamentals class.</footer>
+<footer>YatraMitra is fictional. All flights, trains, hotels and prices are synthetic and nothing is really booked. Built in the AI Agents Fundamentals class. Deployed by <b>Brahmanand Mathpati</b>.</footer>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -142,7 +217,8 @@ async function call(path, body) {
 
 async function start() {
   const info = await (await fetch("/api/info")).json();
-  $("badge").textContent = "Model: " + info.model;
+  // the server names a Groq model "Groq: openai/gpt-oss-120b"; the badge shows it as "groq-openai/gpt-oss-120b"
+  $("badge").textContent = "Model: " + (info.real_model ? info.model.replace(/^Groq:\s*/i, "groq-") : info.model);
   if (info.real_model) $("badge").classList.add("real");
   if (info.note) { $("note").textContent = info.note; $("note").classList.remove("hidden"); }
   if (info.needs_access_code) $("codebox").classList.remove("hidden");
@@ -151,7 +227,7 @@ async function start() {
   $("origin").value = "Delhi"; $("destination").value = "Jaipur"; $("date").value = info.dates[2];
 }
 
-function line(tag, node, cls) { const d = el("div", "line" + (cls ? " " + cls : "")); d.append(el("span", "tag", tag), node); return d; }
+function line(tag, node, cls) { const d = el("div", "line" + (cls ? " " + cls : "")); d.append(el("span", "tag t-" + tag, tag), node); return d; }
 function obsText(o) {
   if (o && typeof o === "object" && "rows" in o) return o.rows + " result" + (o.rows === 1 ? "" : "s") + (o.rows ? ", for example " + JSON.stringify(o.first[0]) : " (nothing available)");
   return typeof o === "string" ? o : JSON.stringify(o);
@@ -166,12 +242,30 @@ function stepItem(s) {
   return li;
 }
 
+function tile(k, v, s, cls) { const t = el("div", "tile" + (cls ? " " + cls : "")); t.append(el("div", "k", k), el("div", "v", v)); if (s) t.append(el("div", "s", s)); return t; }
+function showSummary(f, travellers, nights) {
+  const box = $("summary"); box.replaceChildren(); box.classList.add("hidden");
+  if (!f || !f.transport || !f.hotel) return;
+  const t = f.transport, h = f.hotel;
+  const mode = t.mode === "train" ? "\u{1F686} Train" : "\u2708\uFE0F Flight";
+  const who = t.airline || t.name || "";
+  box.append(tile(mode, (who ? who + " " : "") + t.id, rs(t.price_pp) + " per person" + (t.depart ? " \u00B7 departs " + t.depart : "")));
+  box.append(tile("\u{1F3E8} Hotel", h.name, rs(h.price_per_night) + " per night" + (h.rating ? " \u00B7 rated " + h.rating : "")));
+  if (f.total != null && f.budget) {
+    const over = f.total > f.budget, pct = Math.min(100, Math.round(f.total / f.budget * 100));
+    const b = tile("Total vs budget", rs(f.total) + " of " + rs(f.budget), over ? "Rs " + Number(f.total - f.budget).toLocaleString("en-IN") + " over budget" : rs(f.budget - f.total) + " to spare", "budget");
+    const bar = el("div", "bar" + (over ? " over" : "")); const fill = el("i"); bar.append(fill); b.insertBefore(bar, b.querySelector(".s"));
+    box.append(b); requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = pct + "%"; }));
+  }
+  box.classList.remove("hidden");
+}
+
 $("form").addEventListener("submit", async ev => {
   ev.preventDefault();
   const go = $("go");
   go.disabled = true; go.innerHTML = '<span class="spin"></span>The agent is working ...';
   for (const id of ["steps", "stats", "checks", "gatelog"]) $(id).replaceChildren();
-  for (const id of ["error", "result", "gate", "nobook", "request"]) $(id).classList.add("hidden");
+  for (const id of ["error", "result", "gate", "nobook", "request", "summary"]) $(id).classList.add("hidden");
   $("empty").classList.add("hidden"); $("approve").textContent = "Approve and book";
   try {
     const p = await call("/api/plan", {origin: $("origin").value, destination: $("destination").value, date: $("date").value,
@@ -183,6 +277,7 @@ $("form").addEventListener("submit", async ev => {
     for (const [k, v] of [["model calls", p.model_calls], ["tool calls", p.tool_calls], ["tool errors", p.tool_errors], ["characters sent at each step", p.chars_sent.join(", ")]]) {
       const s = el("span", "stat"); s.append(k + ": ", el("b", "", String(v))); $("stats").append(s);
     }
+    showSummary(p.final);
     $("answer").textContent = p.final.text;
     if (p.checks) {
       const c = p.checks;
@@ -195,6 +290,7 @@ $("form").addEventListener("submit", async ev => {
     else { $("nobook").textContent = p.checks ? "NOT BOOKED: the plan did not pass every check, so there is nothing to approve."
                                               : "No plan was made, so there is nothing to check or book."; $("nobook").classList.remove("hidden"); }
     $("result").classList.remove("hidden");
+    $("result").scrollIntoView({behavior: "smooth", block: "nearest"});
   } catch (e) { $("error").textContent = e.message; $("error").classList.remove("hidden"); }
   go.disabled = false; go.textContent = "Plan my trip";
 });
@@ -212,6 +308,12 @@ async function book(approve) {
 }
 $("approve").addEventListener("click", () => book(true));
 $("noapprove").addEventListener("click", () => book(false));
+
+$("swap").addEventListener("click", () => { const a = $("origin").value; $("origin").value = $("destination").value; $("destination").value = a; });
+for (const b of document.querySelectorAll(".ex button")) b.addEventListener("click", () => {
+  const d = b.dataset; $("origin").value = d.o; $("destination").value = d.d; $("nights").value = d.n; $("travellers").value = d.t; $("budget").value = d.b;
+  $("form").requestSubmit();
+});
 start();
 </script>
 </body>
